@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useActiveSection } from '../lib/hooks'
 import { sectionClick } from '../lib/scroll'
 
-const SECTIONS = ['projects', 'experience', 'contact'] as const
+const SECTIONS = ['hero', 'projects', 'experience', 'contact'] as const
 
 function ProjectsIcon() {
   return (
@@ -98,15 +98,20 @@ export function Nav() {
 
   const [hovered, setHovered] = useState<number | null>(null)
   const [compact, setCompact] = useState(false)
+  const [atWater, setAtWater] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0, opacity: 0 })
 
-  const islandRef = useRef<HTMLElement>(null)
+  const navRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const linksRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Array<HTMLElement | null>>([])
 
   const activeIndex = items.findIndex((item) => item.active)
   const targetIndex = hovered ?? activeIndex
+  const atHero = onHome && activeSection === 'hero'
+  const forceExpanded = atHero || atWater
+  const currentItem = activeIndex >= 0 ? items[activeIndex] : null
 
   useEffect(() => {
     let lastY = window.scrollY
@@ -131,12 +136,40 @@ export function Nav() {
   }, [])
 
   useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+    const water = document.querySelector<HTMLElement>('.footer-water')
+    if (!water || !('IntersectionObserver' in window)) {
+      setAtWater(false)
+      return
     }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setAtWater(Boolean(entry?.isIntersecting)),
+      { threshold: 0.12 },
+    )
+    observer.observe(water)
+    return () => observer.disconnect()
+  }, [pathname])
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      toggleRef.current?.focus()
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (navRef.current?.contains(event.target as Node)) return
+      setMenuOpen(false)
+    }
+
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
   }, [menuOpen])
 
   useEffect(() => {
@@ -167,11 +200,13 @@ export function Nav() {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <div className={`nav-wrap${compact && activeIndex >= 0 ? ' is-compact' : ''}`}>
+    <div
+      ref={navRef}
+      className={`nav-wrap${compact && activeIndex >= 0 && !forceExpanded ? ' is-compact' : ''}`}
+    >
       <nav
         className="nav-island"
         aria-label="Primary"
-        ref={islandRef}
       >
         <div
           className="nav-island-links"
@@ -228,7 +263,13 @@ export function Nav() {
           )}
         </div>
 
+        <span className="nav-island-mobile-current" aria-hidden="true">
+          {currentItem && <span className="nav-island-icon">{currentItem.icon}</span>}
+          <span>{currentItem?.label ?? 'Menu'}</span>
+        </span>
+
         <button
+          ref={toggleRef}
           type="button"
           className="nav-island-toggle"
           aria-expanded={menuOpen}
@@ -248,7 +289,13 @@ export function Nav() {
         <div className="nav-island-panel-links">
           {items.map((item) =>
             item.to ? (
-              <Link key={item.key} to={item.to} className="nav-island-panel-item" onClick={closeMenu}>
+              <Link
+                key={item.key}
+                to={item.to}
+                className={`nav-island-panel-item${item.active ? ' is-active' : ''}`}
+                aria-current={item.active ? 'page' : undefined}
+                onClick={closeMenu}
+              >
                 <span className="nav-island-icon">{item.icon}</span>
                 <span>{item.label}</span>
               </Link>
@@ -256,7 +303,8 @@ export function Nav() {
               <a
                 key={item.key}
                 href={item.href}
-                className="nav-island-panel-item"
+                className={`nav-island-panel-item${item.active ? ' is-active' : ''}`}
+                aria-current={item.active ? 'location' : undefined}
                 onClick={(event) => {
                   if (item.href?.startsWith('#')) sectionClick(event)
                   closeMenu()

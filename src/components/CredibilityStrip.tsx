@@ -8,9 +8,6 @@ export function CredibilityStrip() {
     <Reveal className="strip">
       {credibility.map((item, index) => (
         <div className="strip-item" key={item.name} style={{ '--i': index } as CSSProperties}>
-          <span className="strip-index" aria-hidden="true">
-            {String(index + 1).padStart(2, '0')}
-          </span>
           <span className="strip-body">
             <span className="strip-name">{item.name}</span>
             <span className="strip-detail">{item.detail}</span>

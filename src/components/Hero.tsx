@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type CSSProperties, type ReactNode } from '
 import { profile } from '../data/content'
 import { useParallax } from '../lib/hooks'
 import { sectionClick } from '../lib/scroll'
-import { Pin, Sparkle, Squiggle } from './Decor'
+import { Sparkle, Squiggle } from './Decor'
 
 /* ---------- pencil-sketched tool marks (drawn natively as SVG) ---------- */
 
@@ -207,14 +207,6 @@ export function Hero() {
           <a className="hero-link" href="#contact" onClick={sectionClick}>
             Get in touch
           </a>
-        </div>
-
-        <div className="hero-side">
-          <p className="hero-side-line">Open to full-time and contract work.</p>
-          <p className="hero-side-line hero-side-place">
-            <Pin className="hero-pin" />
-            {profile.location}
-          </p>
         </div>
       </div>
 

@@ -23,7 +23,6 @@
   gap: 4px;
   height: 52px;
   padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   background: #000;
   color: #fff;
@@ -82,8 +81,8 @@
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.62);
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 300;
   letter-spacing: 0.1em;
   line-height: 1;
   text-decoration: none;
@@ -172,6 +171,10 @@
   cursor: pointer;
 }
 
+.nav-island-mobile-current {
+  display: none;
+}
+
 .nav-island-toggle span {
   position: absolute;
   width: 16px;
@@ -215,6 +218,33 @@
 
   .nav-island-toggle {
     display: grid;
+  }
+
+  .nav-island-mobile-current {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-left: 10px;
+    overflow: hidden;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .nav-island-mobile-current .nav-island-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nav-island-mobile-current .nav-island-icon svg {
+    width: 16px;
+    height: 16px;
   }
 
   .nav-island-panel {
@@ -277,6 +307,11 @@
 
   .nav-island-panel-item:hover {
     background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  .nav-island-panel-item.is-active {
+    background: rgba(255, 255, 255, 0.1);
     color: #fff;
   }
 

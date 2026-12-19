@@ -5,10 +5,11 @@ type RevealProps = {
   className?: string
   delay?: number
   style?: CSSProperties
+  rootMargin?: string
 }
 
 /** Fades content in once, the first time it enters the viewport. */
-export function Reveal({ children, className = '', delay = 0, style }: RevealProps) {
+export function Reveal({ children, className = '', delay = 0, style, rootMargin = '150% 0px -6% 0px' }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
 
@@ -36,7 +37,7 @@ export function Reveal({ children, className = '', delay = 0, style }: RevealPro
         }
       },
       // the tall top margin catches anything a fast scroll or anchor jump skipped
-      { threshold: 0.15, rootMargin: '150% 0px -6% 0px' },
+      { threshold: 0.15, rootMargin },
     )
 
     observer.observe(el)

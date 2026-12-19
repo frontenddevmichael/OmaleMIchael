@@ -24,13 +24,16 @@
   padding: clamp(16px, 2.1vw, 26px) 0 clamp(18px, 2.3vw, 28px);
   opacity: 0;
   translate: 0 12px;
-  transition: opacity 0.7s var(--ease), translate 0.7s var(--ease);
+  filter: blur(var(--reveal-blur));
+  transition: opacity 0.7s var(--ease), translate 0.7s var(--ease),
+    filter 0.7s var(--ease);
   transition-delay: calc(var(--i, 0) * 90ms);
 }
 
 .strip.is-in .strip-item {
   opacity: 1;
   translate: none;
+  filter: blur(0);
 }
 
 /* hairlines between cells, drawn on the cell so the band stays one object */
@@ -109,6 +112,7 @@
   .strip-item {
     opacity: 1;
     translate: none;
+    filter: none;
     transition: none;
   }
 }

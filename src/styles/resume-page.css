@@ -8,6 +8,38 @@
   padding: clamp(16px, 2vw, 30px) 0 clamp(40px, 5vw, 80px);
 }
 
+/* the document settles in with the same blur as the home page sections */
+.resume-page > * {
+  animation: resumePageIn 0.9s var(--ease-out) both;
+}
+
+.resume-page > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.resume-page > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+@keyframes resumePageIn {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(var(--reveal-blur));
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-page > * {
+    animation: none;
+  }
+}
+
 /* ---------- document head ---------- */
 
 .doc-head {
@@ -95,7 +127,6 @@
   font-family: var(--font-display);
   font-size: clamp(32px, 3.4vw, 46px);
   font-weight: 800;
-  font-variation-settings: 'wdth' 100, 'wght' 800;
   letter-spacing: -0.03em;
   line-height: 0.95;
   text-transform: uppercase;

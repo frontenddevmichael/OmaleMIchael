@@ -200,3 +200,62 @@ export function SketchCircle({ className }: DecorProps) {
     </svg>
   )
 }
+
+/* ---------- thin-line marks borrowed from Sketchroom's landing set ---------- */
+
+export function IconSketch({ className }: DecorProps) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M18 8 24 14M4 28l2-8L22 4l6 6L12 26l-8 2Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconStructure({ className }: DecorProps) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M13 8h11v11M3 3h10v10H3V3Zm16 16h10v10H19V19Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconDecide({ className }: DecorProps) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M16 3c-3.44.01-6.74 1.39-9.17 3.83A12.98 12.98 0 0 0 3.05 16.02c.01 3.45 1.38 6.75 3.82 9.18a12.98 12.98 0 0 0 9.18 3.8c3.45 0 6.75-1.37 9.18-3.8a12.98 12.98 0 0 0 3.82-9.18c.01-3.44-1.35-6.75-3.78-9.19A12.92 12.92 0 0 0 16.1 3M10 16l4 4 8-8"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function CubeMark({ className }: DecorProps) {
+  return (
+    <svg className={className} viewBox="0 0 36 36" fill="none" aria-hidden="true" focusable="false">
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 3.4 27.74 9v11.25L18 25.88 8.26 20.25" />
+        <path d="M18 3.4 8.26 9" />
+        <path d="M8.26 9 18 14.63 27.74 9" />
+        <path d="M18 14.63v11.25" />
+        <path d="M8.26 9v.99M8.26 20.25v-1M8.26 11.75v2M8.26 15.5v2" />
+      </g>
+      <circle cx="8.26" cy="20.25" r="1.75" fill="currentColor" />
+    </svg>
+  )
+}

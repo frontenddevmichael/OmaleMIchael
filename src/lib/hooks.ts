@@ -53,6 +53,56 @@ export function useParallax<T extends HTMLElement = HTMLElement>(speed = 0.08, r
   return ref
 }
 
+/**
+ * Writes scroll progress to an element as `--sp` (0..1): 0 when its top is at
+ * `start` of the viewport height, 1 once it has moved up to `end`. CSS turns
+ * that number into letter reveals, blur fades or drawn SVG paths. Mirrors the
+ * scrub model Sketchroom's landing uses.
+ */
+export function useScrub<T extends HTMLElement = HTMLElement>(start = 0.92, end = 0.38) {
+  const ref = useRef<T>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    if (!document.documentElement.classList.contains('has-motion')) {
+      el.style.setProperty('--sp', '1')
+      return
+    }
+
+    let frame = 0
+    const span = Math.max(start - end, 0.01)
+
+    const render = () => {
+      frame = 0
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight || 1
+      const sp = Math.max(0, Math.min(1, (vh * start - rect.top) / (vh * span)))
+      el.style.setProperty('--sp', sp.toFixed(4))
+    }
+
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(render)
+    }
+
+    render()
+    window.addEventListener('scroll', request, { passive: true })
+    window.addEventListener('resize', request)
+    window.addEventListener('load', request)
+
+    return () => {
+      window.removeEventListener('scroll', request)
+      window.removeEventListener('resize', request)
+      window.removeEventListener('load', request)
+      if (frame) cancelAnimationFrame(frame)
+      el.style.removeProperty('--sp')
+    }
+  }, [start, end])
+
+  return ref
+}
+
 /** Tracks which page section is under the reading line, for nav highlighting. */
 export function useActiveSection(ids: readonly string[]): string | null {
   const [active, setActive] = useState<string | null>(null)

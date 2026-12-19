@@ -22,14 +22,20 @@
 
   --shadow-soft: 0 1px 0 rgba(11, 12, 14, 0.04), 0 24px 48px -28px rgba(11, 12, 14, 0.22);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --page-x: clamp(12px, 2.4vw, 40px);
   --max: 1440px;
 
-  --font-ui: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+  --font-ui: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
     sans-serif;
-  --font-display: 'Archivo', 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    Arial, sans-serif;
+  --font-display: 'Geist', 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial,
+    sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --track-h: -0.025em;
+  --track-eyebrow: 0.12em;
+  --reveal-blur: 8px;
 }
 
 *,
@@ -115,8 +121,12 @@ img {
 
 /* clipping lives on the root: overflow-x on .page would turn it into a scroll
    container and break the pinned resume section */
+/* the page sheet paints over the sticky footer underlay (see footer.css) */
 .page {
+  position: relative;
+  z-index: 1;
   padding-inline: var(--page-x);
+  background: var(--frame);
 }
 
 .stack {
@@ -131,9 +141,47 @@ img {
 
 .h2 {
   font-size: clamp(32px, 4.4vw, 62px);
-  font-weight: 600;
-  letter-spacing: -0.028em;
-  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: var(--track-h);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.title-dim {
+  font-weight: 300;
+  color: var(--ink-2);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--track-eyebrow);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* per-character blur reveal, driven by --sp written on [data-letter-group] */
+.lr-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lr-char {
+  display: inline-block;
+}
+
+.has-motion [data-letter-group] {
+  --sp: 0;
+}
+
+.has-motion [data-letter-group] .lr-char {
+  --char-start: calc(var(--i, 0) / max(var(--n, 1) - 1, 1) * 0.65);
+  --char-p: clamp(0, calc((var(--sp, 0) - var(--char-start)) / 0.18), 1);
+  opacity: var(--char-p);
+  filter: blur(calc((1 - var(--char-p)) * var(--reveal-blur)));
+  transform: translateY(calc((1 - var(--char-p)) * 0.22em));
+  will-change: opacity, filter, transform;
 }
 
 /* ---------- buttons ---------- */
@@ -212,10 +260,12 @@ img {
   from {
     opacity: 0;
     translate: 0 20px;
+    filter: blur(var(--reveal-blur));
   }
   to {
     opacity: 1;
     translate: none;
+    filter: blur(0);
   }
 }
 
@@ -224,13 +274,16 @@ img {
 .reveal {
   opacity: 0;
   translate: 0 22px;
-  transition: opacity 0.8s var(--ease), translate 0.8s var(--ease);
+  filter: blur(var(--reveal-blur));
+  transition: opacity 0.8s var(--ease-out), translate 0.8s var(--ease-out),
+    filter 0.8s var(--ease-out);
   transition-delay: calc(var(--d, 0) * 80ms);
 }
 
 .reveal.is-in {
   opacity: 1;
   translate: none;
+  filter: blur(0);
 }
 
 .sr-only {
@@ -253,7 +306,14 @@ img {
   .reveal {
     opacity: 1;
     translate: none;
+    filter: none;
     transition: none;
+  }
+
+  .has-motion [data-letter-group] .lr-char {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 
   .btn-solid:hover,

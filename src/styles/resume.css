@@ -29,6 +29,37 @@
   max-width: 14ch;
 }
 
+/* copy elements settle one after another inside the blurred grid */
+.resume-copy > * {
+  opacity: 0;
+  translate: 0 12px;
+  filter: blur(var(--reveal-blur));
+  transition: opacity 0.7s var(--ease-out), translate 0.7s var(--ease-out),
+    filter 0.7s var(--ease-out);
+}
+
+.resume-copy > :nth-child(1) {
+  transition-delay: 100ms;
+}
+
+.resume-copy > :nth-child(2) {
+  transition-delay: 170ms;
+}
+
+.resume-copy > :nth-child(3) {
+  transition-delay: 240ms;
+}
+
+.resume-copy > :nth-child(4) {
+  transition-delay: 310ms;
+}
+
+.resume-grid.is-in .resume-copy > * {
+  opacity: 1;
+  translate: none;
+  filter: blur(0);
+}
+
 .resume-lede {
   margin-top: 18px;
   max-width: 36ch;
@@ -219,7 +250,6 @@
   font-family: var(--font-display);
   font-size: clamp(20px, 2vw, 30px);
   font-weight: 800;
-  font-variation-settings: 'wdth' 100, 'wght' 800;
   letter-spacing: -0.03em;
   line-height: 0.92;
   text-transform: uppercase;
@@ -354,6 +384,13 @@
 @media (prefers-reduced-motion: reduce) {
   .resume-grid.is-in .resume-stack {
     animation: none;
+  }
+
+  .resume-copy > * {
+    opacity: 1;
+    translate: none;
+    filter: none;
+    transition: none;
   }
 
   .resume-sheet,

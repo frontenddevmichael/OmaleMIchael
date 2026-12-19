@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { resume } from '../data/content'
 import { ArrowUpRight } from './Decor'
+import { LetterReveal } from './LetterReveal'
 import { Reveal } from './Reveal'
 
 const sections = ['Experience', 'Education', 'Skills']
@@ -36,9 +37,11 @@ export function ResumeSection() {
     >
       <Reveal className="resume-grid">
         <div className="resume-copy">
-          <h2 id="resume-title" className="h2">
-            The short version.
-          </h2>
+          <LetterReveal
+            id="resume-title"
+            className="h2"
+            parts={[{ text: 'The short' }, { text: 'version.', className: 'title-dim' }]}
+          />
 
           <p className="resume-lede">Open it, print it, or save it as a PDF. Everything, on one page.</p>
 

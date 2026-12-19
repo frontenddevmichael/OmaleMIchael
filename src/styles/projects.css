@@ -1,446 +1,387 @@
 /* ============================================================
-   Work: stacked folders, doodles, quiet aside
+   Work: the page background stays put while the mother folder
+   blurs away and six vibrant child folders blur into a bouquet.
    ============================================================ */
 
-.work {
-  padding: 0;
-}
-
-.work-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 28px;
-}
-
-.work-doodle-wrap {
-  flex: none;
-  display: block;
-  width: clamp(38px, 4vw, 54px);
-  margin-top: 8px;
-  will-change: translate;
-}
-
-.work-doodle {
-  width: 100%;
-  color: var(--ink-3);
-}
-
-/* ---------- folder deck ---------- */
-
-.stage {
+.work-unfold {
   position: relative;
-  margin-top: clamp(34px, 4.4vw, 64px);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  padding-block: clamp(18px, 2.2vw, 30px);
-  min-height: clamp(240px, 24vw, 340px);
+  z-index: 1;
+  width: 100vw;
+  max-width: none;
+  margin-inline: calc(50% - 50vw);
 }
 
-/* the container itself never fades, only the folders do */
-.stage.reveal {
+.work-track {
+  position: relative;
+  height: 250svh;
+}
+
+.work-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--frame);
+  isolation: isolate;
+}
+
+/* ---------- centered section heading ---------- */
+
+.work-heading {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: clamp(72px, 8.5svh, 88px) clamp(20px, 3vw, 44px) 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.work-title {
+  margin: 0;
+  font-size: clamp(32px, 3.8vw, 54px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.work-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.work-space {
+  display: inline-block;
+  width: 0.26em;
+}
+
+.work-char {
+  display: inline-block;
+}
+
+/* scroll-scrubbed, like the other section headings */
+.work-unfold.is-pinned .work-char {
+  --cp: clamp(0, calc((var(--tp, 0) - var(--i, 0) * 0.024) / 0.38), 1);
+  opacity: var(--cp);
+  filter: blur(calc((1 - var(--cp)) * 8px));
+  transform: translateY(calc((1 - var(--cp)) * 0.22em));
+}
+
+.work-unfold:not(.is-pinned) .work-char {
+  transition:
+    opacity 0.55s var(--ease-out),
+    filter 0.7s var(--ease-out),
+    transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 18ms);
+}
+
+.work-unfold:not(.is-pinned):not(.is-revealed) .work-char {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(0.22em);
+}
+
+html:not(.has-motion) .work-char {
   opacity: 1;
-  translate: none;
+  filter: none;
+  transform: none;
   transition: none;
 }
 
-.folder {
-  --stack-x: 0px;
-  --stack-y: 0px;
+/* ---------- the frame that opens ---------- */
+
+.work-frame {
+  --expand: var(--we, 0);
   position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: inset(
+    calc(15% * (1 - var(--expand))) calc(27% * (1 - var(--expand))) round
+      calc(30px * (1 - var(--expand)))
+  );
+  background: var(--frame);
+}
+
+.work-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  border: calc(1px * (1 - var(--we, 0))) solid rgba(11, 12, 14, 0.14);
+  pointer-events: none;
+}
+
+/* ---------- mother folder: fades and blurs away ---------- */
+
+.work-mother {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 0 4% clamp(100px, 14svh, 160px);
+  opacity: calc(1 - var(--mx, 0));
+  transform: translateY(calc(var(--mx, 0) * -28px)) scale(calc(1 + var(--mx, 0) * 0.06));
+  filter: blur(calc(var(--mx, 0) * 16px));
+  pointer-events: none;
+}
+
+.mother-front-note {
+  position: absolute;
+  right: clamp(14px, 2vw, 22px);
+  bottom: clamp(13px, 1.8vw, 20px);
+  left: clamp(14px, 2vw, 22px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-mono);
+  font-size: clamp(7px, 0.58vw, 8.5px);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.mother-front-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  font-size: 10px;
+}
+
+/* ---------- child bouquet: blurs in, one after another ---------- */
+
+.work-bouquet {
+  position: absolute;
+  z-index: 6;
+  top: clamp(170px, 20svh, 210px);
+  right: 0;
+  bottom: clamp(180px, 22svh, 240px);
+  left: 0;
+  pointer-events: none;
+}
+
+.bouquet-folder {
+  --unit: clamp(72px, 11vw, 156px);
+  --yunit: clamp(14px, 2.4svh, 22px);
+  --fp: clamp(0, calc((var(--cx, 0) - var(--i) * 0.06) / 0.58), 1);
+
+  position: absolute;
+  left: 50%;
+  bottom: clamp(180px, 28svh, 260px);
   z-index: var(--z, 1);
   display: block;
-  width: clamp(220px, 26vw, 380px);
-  aspect-ratio: 320 / 236;
-  transform: translateX(var(--stack-x, 0px)) translateY(var(--stack-y, 0px))
-    rotate(var(--rot, 0deg));
-  transition: transform 0.55s var(--ease);
+  border-radius: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  outline-offset: 5px;
+  transform: translate(
+      calc(-50% + var(--x) * var(--unit)),
+      calc(var(--y) * var(--yunit) + (1 - var(--fp)) * 28px)
+    )
+    rotate(var(--r)) scale(calc(0.94 + var(--fp) * 0.06));
+  opacity: var(--fp);
+  filter: blur(calc((1 - var(--fp)) * 14px));
+  visibility: hidden;
+  pointer-events: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.stage.is-in .folder {
-  animation: folder-in 0.8s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
+.work-unfold.is-revealed .bouquet-folder {
+  visibility: visible;
+  pointer-events: auto;
 }
 
-.folder + .folder {
-  margin-left: clamp(-72px, -5vw, -40px);
+.bouquet-folder-inner {
+  display: block;
+  transition: transform 0.5s var(--ease-out);
 }
 
-.folder:nth-child(1) {
-  --stack-y: 14px;
+.bouquet-folder:hover,
+.bouquet-folder:focus-visible {
+  z-index: 30;
 }
 
-.folder:nth-child(2) {
-  --stack-y: -10px;
+.bouquet-folder:hover .bouquet-folder-inner,
+.bouquet-folder:focus-visible .bouquet-folder-inner {
+  transform: translateY(-12px) scale(1.04);
 }
 
-.folder:nth-child(3) {
-  --stack-y: 10px;
+.bouquet-folder:focus-visible {
+  outline: 2px solid var(--ink);
+  border-radius: 20px;
 }
 
-.folder:nth-child(4) {
-  --stack-y: -14px;
-}
+/* ---------- what is printed on a child folder ---------- */
 
-.folder:nth-child(5) {
-  --stack-y: 8px;
-}
-
-.folder:nth-child(6) {
-  --stack-y: -8px;
-}
-
-.folder:hover,
-.folder:focus-visible {
-  z-index: calc(var(--z, 1) + 20);
-  transform: translateX(var(--stack-x, 0px)) translateY(calc(var(--stack-y, 0px) - 7px))
-    rotate(var(--rot, 0deg)) scale(1.006);
-}
-
-.folder:focus-visible {
-  outline-offset: 8px;
-  border-radius: 18px;
-}
-
-/* ---------- folder shapes ---------- */
-
-.folder-back-art,
-.folder-front-art,
-.folder-svg {
+.child-front {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 clamp(8px, 0.9vw, 10px) clamp(7px, 0.7vw, 9px);
+}
+
+.child-front-status {
+  display: block;
+  overflow: hidden;
+  color: rgba(11, 12, 14, 0.7);
+  font-family: var(--font-mono);
+  font-size: clamp(7px, 0.55vw, 8.5px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.child-front-name {
+  display: block;
+  margin-top: 5px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: clamp(15px, 1.15vw, 19px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* plain paper pages overflowing the pocket */
+.folder-overflow {
+  display: block;
   width: 100%;
   height: 100%;
 }
 
-.folder-svg {
-  overflow: visible;
+.folder-overflow::before,
+.folder-overflow::after {
+  content: '';
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(11, 12, 14, 0.16);
 }
 
-.folder-back-art {
-  z-index: 1;
-  filter: drop-shadow(0 22px 32px rgba(11, 12, 14, 0.16));
+.folder-overflow::before {
+  width: 42%;
+  margin: 9% 0 0 10%;
 }
 
-.folder-cover {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  transition: transform 0.55s var(--ease);
+.folder-overflow::after {
+  width: 26%;
+  margin: 4% 0 0 10%;
 }
 
-.folder-front-art {
-  z-index: 1;
-  filter: drop-shadow(0 16px 24px rgba(11, 12, 14, 0.16));
-  transition: filter 0.55s var(--ease);
-}
+/* ---------- flowing fallback ---------- */
 
-.folder:hover .folder-cover,
-.folder:focus-visible .folder-cover {
-  transform: translateY(-5px);
-}
-
-.folder:hover .folder-front-art,
-.folder:focus-visible .folder-front-art {
-  filter: drop-shadow(0 26px 34px rgba(11, 12, 14, 0.22));
-}
-
-/* the year lives on the folder tab */
-.folder-tab-word {
-  position: absolute;
-  left: 11.5%;
-  top: 0;
-  z-index: 2;
-  height: 12.2%;
-  display: flex;
-  align-items: center;
-  font-size: clamp(10px, 0.85vw, 12px);
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  color: var(--ink-2);
-  pointer-events: none;
-  transition: color 0.45s var(--ease);
-}
-
-.folder:hover .folder-tab-word,
-.folder:focus-visible .folder-tab-word {
-  color: var(--ink);
-}
-
-/* ---------- text on the cover ---------- */
-
-.folder-content {
-  position: absolute;
-  left: 7%;
-  right: 7%;
-  top: 36%;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(7px, 0.9vw, 12px);
-  pointer-events: none;
-}
-
-.folder-name {
-  max-width: 86%;
-  font-size: clamp(22px, 2.05vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
-  color: var(--ink);
-  transition: translate 0.45s var(--ease);
-}
-
-.folder:hover .folder-name,
-.folder:focus-visible .folder-name {
-  translate: 0 -2px;
-}
-
-.folder-meta {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: clamp(9px, 1.2vw, 14px);
-}
-
-.folder-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: clamp(10px, 0.82vw, 12px);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.folder-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ink);
-  flex: none;
-}
-
-.folder-lead {
-  flex: none;
-  padding: 3px 8px;
-  border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--band-ink);
-  font-size: clamp(8.5px, 0.7vw, 10px);
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  line-height: 1.2;
-}
-
-.folder-arrow {
-  flex: none;
-  width: clamp(28px, 2.6vw, 38px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 8px 16px -12px rgba(11, 12, 14, 0.45);
-  transition: background-color 0.45s var(--ease), color 0.45s var(--ease),
-    transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
-}
-
-.folder-arrow svg {
-  width: 15px;
-  height: 15px;
-}
-
-.folder:hover .folder-arrow,
-.folder:focus-visible .folder-arrow {
-  background: var(--ink);
-  color: var(--band-ink);
-  transform: translate(2px, -2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 20px -14px rgba(11, 12, 14, 0.7);
-}
-
-/* ---------- entrance ---------- */
-
-@keyframes folder-in {
-  from {
-    opacity: 0;
-    translate: 0 26px;
-    scale: 0.985;
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .work-track {
+    height: auto;
   }
-  to {
-    opacity: 1;
-    translate: none;
-    scale: 1;
+
+  .work-stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    overflow: visible;
+    background: transparent;
   }
-}
 
-/* ---------- tablet: two rows of three ---------- */
+  .work-heading {
+    position: relative;
+    top: auto;
+    padding: 0;
+    margin-bottom: clamp(24px, 4vw, 36px);
+  }
 
-@media (max-width: 1080px) {
-  .work-doodle-wrap {
+  .work-frame {
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    background: transparent;
+  }
+
+  .work-frame::after {
     display: none;
   }
-}
 
-@media (min-width: 641px) and (max-width: 1080px) {
-  .stage {
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    min-height: 0;
-    padding-block: clamp(16px, 2.4vw, 26px) 0;
+  .work-mother {
+    display: none;
   }
 
-  .folder {
-    width: calc((100% - 2.2%) / 3);
-    margin-left: 0;
+  .work-bouquet {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 24px);
+    align-items: start;
+    justify-items: center;
+    pointer-events: auto;
   }
 
-  .folder + .folder {
-    margin-left: 0;
+  .bouquet-folder {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    opacity: 1;
+    filter: none;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: auto;
   }
 
-  .folder:nth-child(3n + 2),
-  .folder:nth-child(3n) {
-    margin-left: -1.4%;
-  }
-
-  .folder:nth-child(n + 4) {
-    margin-top: -1.2%;
-  }
-
-  .folder:nth-child(odd),
-  .folder:nth-child(even) {
-    --stack-x: 0px;
-  }
-
-  .folder-content {
-    top: 34%;
-    gap: 6px;
-  }
-
-  .folder-name {
-    font-size: clamp(19px, 2.2vw, 26px);
-  }
-
-  .folder-meta {
-    gap: 8px;
-  }
-
-  .folder-arrow {
-    width: 26px;
-    margin-left: auto;
-  }
-
-  .folder-status {
-    font-size: 9.5px;
-    letter-spacing: 0.08em;
-  }
-
-  .folder-lead {
-    font-size: 8.5px;
-    padding: 2px 6px;
-  }
-
-  .folder-tab-word {
-    font-size: 10px;
+  .bouquet-folder-inner {
+    transform: none !important;
   }
 }
 
-/* ---------- phone: a tighter fan ---------- */
+@media (max-width: 900px) {
+  .work-bouquet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 @media (max-width: 640px) {
-  .stage {
-    flex-direction: column;
-    align-items: center;
-    min-height: 0;
-    padding-top: 24px;
-    padding-bottom: 0;
-  }
-
-  .folder {
-    width: min(96%, 460px);
-  }
-
-  .folder + .folder {
-    margin-top: -44px;
-    margin-left: 0;
-  }
-
-  .folder:nth-child(odd) {
-    --stack-x: calc(-1 * clamp(6px, 1.6vw, 14px));
-    --stack-y: 0px;
-  }
-
-  .folder:nth-child(even) {
-    --stack-x: clamp(6px, 1.6vw, 14px);
-    --stack-y: 0px;
-  }
-
-  .folder-content {
-    top: 35%;
-    gap: 7px;
-  }
-
-  .folder-name {
-    font-size: clamp(25px, 7vw, 32px);
-  }
-
-  .folder-arrow {
-    margin-left: auto;
-    width: 30px;
-  }
-
-  .folder-status {
-    font-size: 10px;
-  }
-
-  .folder-tab-word {
-    font-size: 10.5px;
-  }
-
-  .folder-lead {
-    font-size: 9px;
+  .work-bouquet {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 460px;
+    margin-inline: auto;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .folder {
-    opacity: 1;
-    animation: none !important;
-  }
+/* ---------- reduced motion ---------- */
 
-  .folder,
-  .folder-cover,
-  .folder-name,
-  .folder-arrow,
-  .folder-front-art,
-  .folder-tab-word {
+@media (prefers-reduced-motion: reduce) {
+  .work-char {
+    opacity: 1;
+    filter: none;
+    transform: none;
     transition: none;
   }
 
-  .folder:hover,
-  .folder:focus-visible {
-    transform: translateX(var(--stack-x, 0px)) translateY(var(--stack-y, 0px))
-      rotate(var(--rot, 0deg));
+  .work-mother {
+    opacity: 0;
+    filter: none;
+    transform: none;
   }
 
-  .folder:hover .folder-cover,
-  .folder:focus-visible .folder-cover,
-  .folder:hover .folder-name,
-  .folder:focus-visible .folder-name,
-  .folder:hover .folder-arrow,
-  .folder:focus-visible .folder-arrow {
-    transform: none;
-    translate: none;
+  .bouquet-folder,
+  .bouquet-folder-inner {
+    transition: none !important;
   }
 }

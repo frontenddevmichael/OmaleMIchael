@@ -1,130 +1,283 @@
-import { useId, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { projects, type Project } from '../data/content'
-import { useParallax } from '../lib/hooks'
-import { ArrowUpRight, BrowserDoodle } from './Decor'
-import { Reveal } from './Reveal'
+import { Folder, type FolderItem } from './ui/Folder'
 
-/* Folder silhouette drawn in a 320x236 box: back panel with tab, then the
-   front flap whose top edge rises toward the right. */
-const BACK_PATH =
-  'M 12 28 L 32 28 L 32 10 Q 32 2 40 2 L 112 2 Q 120 2 120 10 L 120 28 L 306 28 Q 318 28 318 40 L 318 220 Q 318 234 304 234 L 16 234 Q 2 234 2 220 L 2 40 Q 2 28 12 28 Z'
+type FolderTone = {
+  base: string
+  tab: string
+  front: string
+}
 
-const FRONT_PATH =
-  'M 14 234 Q 6 234 6 224 L 6 84 Q 6 76 14 76 L 92 76 C 112 76 128 66 150 62 L 296 46 Q 314 44 314 58 L 314 218 Q 314 234 298 234 Z'
+/* Saturated folder tints: the section should feel like a set of bright
+   physical folders, not a stack of grey paper. */
+const TONES: FolderTone[] = [
+  { base: '#7de3cc', tab: '#43cbb0', front: '#d2f9ef' },
+  { base: '#8db8ff', tab: '#5d93ff', front: '#dceaff' },
+  { base: '#ffc46b', tab: '#f2a93b', front: '#ffe9bd' },
+  { base: '#ff9ed2', tab: '#ef6fb4', front: '#ffd8ec' },
+  { base: '#9fe58c', tab: '#6dcc57', front: '#def8d4' },
+  { base: '#7fd0ff', tab: '#45aef0', front: '#d8f0ff' },
+]
 
-const tilt = ['-1.6deg', '1.1deg', '-0.9deg', '1.6deg']
+const BOUQUET = [
+  { x: -2.5, y: 0.9, r: -18, z: 1 },
+  { x: -1.5, y: 0.2, r: -9, z: 2 },
+  { x: -0.5, y: -0.35, r: -3, z: 3 },
+  { x: 0.5, y: -0.35, r: 3, z: 4 },
+  { x: 1.5, y: 0.2, r: 9, z: 5 },
+  { x: 2.5, y: 0.9, r: 18, z: 6 },
+]
 
-function ProjectFolder({ project, index }: { project: Project; index: number }) {
-  const uid = useId().replace(/:/g, '')
-  const backGradient = `folder-back-${uid}`
-  const frontGradient = `folder-front-${uid}`
+function overflowItems(count: number, colors: string[]): FolderItem[] {
+  return Array.from({ length: count }, (_, index) => ({
+    content: (
+      <span
+        className="folder-overflow"
+        style={{ background: colors[index % colors.length] } as CSSProperties}
+      />
+    ),
+  }))
+}
 
-  /* no aria-label on purpose: the card's own words are the accessible name,
-     so screen readers hear exactly what the card shows */
+function ProjectChild({ project, index }: { project: Project; index: number }) {
+  const tone = TONES[index % TONES.length]!
+  const spot = BOUQUET[index]!
+
   return (
     <Link
       to={`/work/${project.slug}`}
-      className="folder"
+      className="bouquet-folder"
       style={
         {
-          '--rot': tilt[index % tilt.length],
-          '--z': index + 1,
           '--i': index,
+          '--x': spot.x,
+          '--y': spot.y,
+          '--r': `${spot.r}deg`,
+          '--z': spot.z,
         } as CSSProperties
       }
     >
-      <span className="folder-back-art" aria-hidden="true">
-        <svg
-          className="folder-svg"
-          viewBox="0 0 320 236"
-          preserveAspectRatio="none"
-          focusable="false"
-        >
-          <defs>
-            <linearGradient id={backGradient} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#f8f8f5" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#e2e2de" stopOpacity="0.72" />
-            </linearGradient>
-          </defs>
-          <path
-            d={BACK_PATH}
-            fill={`url(#${backGradient})`}
-            stroke="rgba(255,255,255,0.85)"
-            strokeWidth="1.2"
-          />
-        </svg>
-      </span>
-
-      <span className="folder-tab-word" aria-hidden="true">
-        {project.year}
-      </span>
-
-      <span className="folder-cover">
-        <span className="folder-front-art" aria-hidden="true">
-          <svg
-            className="folder-svg"
-            viewBox="0 0 320 236"
-            preserveAspectRatio="none"
-            focusable="false"
-          >
-            <defs>
-              <linearGradient id={frontGradient} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#ffffff" stopOpacity="0.94" />
-                <stop offset="1" stopColor="#f0f0ed" stopOpacity="0.72" />
-              </linearGradient>
-            </defs>
-            <path
-              d={FRONT_PATH}
-              fill={`url(#${frontGradient})`}
-              stroke="rgba(255,255,255,0.95)"
-              strokeWidth="1.2"
-            />
-          </svg>
-        </span>
-
-        <span className="folder-content">
-          <span className="folder-name">{project.name}</span>
-
-          <span className="folder-meta">
-            <span className="folder-status">
-              <span className="folder-dot" aria-hidden="true" />
-              {project.status}
+      <span className="bouquet-folder-inner">
+        <Folder
+          className="child-folder"
+          items={overflowItems(2, [tone.front, '#ffffff'])}
+          interactive={false}
+          size={0.95}
+          variant="matte"
+          theme="light"
+          color={tone.base}
+          paperColor="#ffffff"
+          tabPosition="right"
+          frontContent={
+            <span className="child-front">
+              <span className="child-front-status">{project.status}</span>
+              <span className="child-front-name">{project.name}</span>
             </span>
-
-            {project.lead ? <span className="folder-lead">Lead</span> : null}
-
-            <span className="folder-arrow" aria-hidden="true">
-              <ArrowUpRight />
-            </span>
-          </span>
-        </span>
+          }
+        />
       </span>
     </Link>
   )
 }
 
-export function Work() {
-  const doodleRef = useParallax<HTMLSpanElement>(0.14, 46)
+function TitleLetters() {
+  const parts = [
+    { text: 'Products I\u2019ve', dim: false },
+    { text: 'built.', dim: true },
+  ]
+  let order = 0
 
   return (
-    <section id="projects" className="work" aria-labelledby="work-title">
-      <Reveal className="work-head">
-        <div>
-          <h2 id="work-title" className="h2">
-            Products I&rsquo;ve built.
-          </h2>
-        </div>
-        <span className="work-doodle-wrap" ref={doodleRef} aria-hidden="true">
-          <BrowserDoodle className="work-doodle" />
-        </span>
-      </Reveal>
+    <h2 id="work-title" className="work-title" aria-label="Products I\u2019ve built.">
+      {parts.map((part, partIndex) => {
+        const words = part.text.split(' ')
+        return (
+          <span key={part.text} className={part.dim ? 'title-dim' : undefined} aria-hidden="true">
+            {words.map((word, wordIndex) => (
+              <Fragment key={`${word}-${wordIndex}`}>
+                <span className="work-word">
+                  {Array.from(word).map((char, charIndex) => (
+                    <span
+                      key={`${char}-${charIndex}`}
+                      className="work-char"
+                      style={{ '--i': order++ } as CSSProperties}
+                    >
+                      {char}
+                    </span>
+                  ))}
+                </span>
+                {wordIndex < words.length - 1 ? <span className="work-space"> </span> : null}
+              </Fragment>
+            ))}
+            {partIndex < parts.length - 1 ? <span className="work-space"> </span> : null}
+          </span>
+        )
+      })}
+    </h2>
+  )
+}
 
-      <Reveal className="stage">
-        {projects.map((project, index) => (
-          <ProjectFolder key={project.slug} project={project} index={index} />
-        ))}
-      </Reveal>
+export function Work() {
+  const rootRef = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    const track = trackRef.current
+    const stage = stageRef.current
+    if (!root || !track || !stage) return
+
+    const pinnedQuery = window.matchMedia(
+      '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+    )
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: no-preference)')
+
+    let pinned = false
+    let frame = 0
+    let observer: IntersectionObserver | null = null
+
+    const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
+    const segment = (value: number, start: number, end: number) =>
+      clamp01((value - start) / (end - start))
+    const smooth = (value: number) => value * value * (3 - 2 * value)
+
+    const setVar = (name: string, value: number) => {
+      root.style.setProperty(name, value.toFixed(4))
+    }
+
+    const clearVars = () => {
+      for (const name of ['--wp', '--we', '--mx', '--cx', '--tp']) {
+        root.style.removeProperty(name)
+      }
+    }
+
+    const setRevealed = (next: boolean) => root.classList.toggle('is-revealed', next)
+
+    const draw = () => {
+      frame = 0
+      if (!pinned) return
+
+      const rect = track.getBoundingClientRect()
+      const stageHeight = stage.offsetHeight || window.innerHeight || 1
+      const travel = Math.max(rect.height - stageHeight, 1)
+      const progress = clamp01(-rect.top / travel)
+
+      setVar('--wp', progress)
+      setVar('--we', smooth(segment(progress, 0.08, 0.52)))
+      setVar('--mx', smooth(segment(progress, 0.16, 0.42)))
+      setVar('--cx', smooth(segment(progress, 0.26, 0.56)))
+
+      /* the heading scrubs in while the section approaches, then stays put */
+      const entry = clamp01((window.innerHeight - rect.top) / (window.innerHeight * 0.9))
+      setVar('--tp', Math.max(entry, smooth(segment(progress, 0, 0.16))))
+
+      setRevealed(progress >= 0.26)
+    }
+
+    const queue = () => {
+      if (pinned && !frame) frame = requestAnimationFrame(draw)
+    }
+
+    const observe = () => {
+      observer?.disconnect()
+      observer = null
+
+      if (!motionQuery.matches || !('IntersectionObserver' in window)) {
+        setRevealed(true)
+        return
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) setRevealed(entry.isIntersecting)
+        },
+        { threshold: 0.04, rootMargin: '0px 0px -8% 0px' },
+      )
+      observer.observe(root)
+    }
+
+    const syncMode = () => {
+      pinned = pinnedQuery.matches
+      observer?.disconnect()
+      observer = null
+
+      if (frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+
+      if (pinned) {
+        root.classList.add('is-pinned')
+        draw()
+        return
+      }
+
+      root.classList.remove('is-pinned', 'is-revealed')
+      clearVars()
+      observe()
+    }
+
+    window.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('resize', queue)
+    pinnedQuery.addEventListener('change', syncMode)
+    motionQuery.addEventListener('change', syncMode)
+    syncMode()
+
+    return () => {
+      window.removeEventListener('scroll', queue)
+      window.removeEventListener('resize', queue)
+      pinnedQuery.removeEventListener('change', syncMode)
+      motionQuery.removeEventListener('change', syncMode)
+      observer?.disconnect()
+      if (frame) cancelAnimationFrame(frame)
+      root.classList.remove('is-pinned', 'is-revealed')
+      clearVars()
+    }
+  }, [])
+
+  return (
+    <section id="projects" ref={rootRef} className="work-unfold" aria-labelledby="work-title">
+      <div className="work-track" ref={trackRef}>
+        <div className="work-stage" ref={stageRef}>
+          <div className="work-heading">
+            <TitleLetters />
+          </div>
+
+          <div className="work-frame">
+            <div className="work-mother" aria-hidden="true">
+              <Folder
+                className="mother-folder"
+                label="Projects"
+                items={overflowItems(5, TONES.map((tone) => tone.front))}
+                interactive={false}
+                size={1.6}
+                variant="matte"
+                theme="light"
+                color="#8f7bff"
+                paperColor="#ffffff"
+                tabPosition="right"
+                style={{ '--folder-tab-ink': 'rgba(255, 255, 255, 0.92)' } as CSSProperties}
+                frontContent={
+                  <span className="mother-front-note">
+                    <span>Scroll to open</span>
+                    <span className="mother-front-arrow" aria-hidden="true">
+                      ↓
+                    </span>
+                  </span>
+                }
+              />
+            </div>
+
+            <div className="work-bouquet">
+              {projects.map((project, index) => (
+                <ProjectChild key={project.slug} project={project} index={index} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

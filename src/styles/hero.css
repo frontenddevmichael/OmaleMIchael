@@ -115,10 +115,8 @@
   font-size: 18.3vw;
   font-size: 18.3cqw;
   font-weight: 800;
-  font-stretch: 100%;
-  font-variation-settings: 'wdth' 100, 'wght' 800;
   line-height: 0.78;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);
@@ -251,11 +249,13 @@
     clip-path: inset(0 100% 0 0);
     opacity: 0;
     scale: 1.02;
+    filter: blur(12px);
   }
   to {
     clip-path: inset(0 -2% 0 0);
     opacity: 1;
     scale: 1;
+    filter: blur(0);
   }
 }
 
@@ -264,11 +264,13 @@
     opacity: 0;
     translate: 0 34px;
     scale: 0.975;
+    filter: blur(16px);
   }
   to {
     opacity: 1;
     translate: none;
     scale: 1;
+    filter: blur(0);
   }
 }
 
@@ -276,10 +278,12 @@
   from {
     opacity: 0;
     translate: 0 26px;
+    filter: blur(9px);
   }
   to {
     opacity: 1;
     translate: none;
+    filter: blur(0);
   }
 }
 
@@ -288,11 +292,13 @@
     opacity: 0;
     scale: 0.5;
     rotate: -25deg;
+    filter: blur(6px);
   }
   to {
     opacity: 0.55;
     scale: 1;
     rotate: 0deg;
+    filter: blur(0);
   }
 }
 
@@ -426,6 +432,7 @@
     opacity: 1;
     translate: none;
     scale: 1;
+    filter: none;
     clip-path: none;
   }
 
@@ -438,6 +445,7 @@
     opacity: 0.55;
     scale: 1;
     rotate: 0deg;
+    filter: none;
   }
 
   .hero-squiggle path {

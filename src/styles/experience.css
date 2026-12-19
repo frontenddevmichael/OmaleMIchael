@@ -1,8 +1,12 @@
 /* ============================================================
-   Experience: a three-year ledger, one column per year
+   Experience: a drafting route through three years. A single
+   hand-routed stair-step trace is inked as you scroll, with
+   survey ticks, diamond station nodes and a navigator puck
+   (plus two soft echoes) travelling its length.
    ============================================================ */
 
 .exp {
+  position: relative;
   padding: 0;
 }
 
@@ -10,297 +14,668 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 12px;
   text-align: center;
-  gap: 14px;
 }
 
-.exp-mark-wrap {
-  display: block;
-  width: 22px;
-  color: var(--ink-3);
-  will-change: translate;
+.exp-eyebrow {
+  color: var(--ink-2);
 }
 
-.exp-mark {
-  width: 100%;
+.exp-title {
+  max-width: 18ch;
 }
 
-/* ---------- ledger ---------- */
+/* ---------- track ---------- */
 
-.exp-ledger-wrap {
-  margin-top: clamp(42px, 5vw, 76px);
-}
-
-.exp-ledger-wrap.reveal {
-  opacity: 1;
-  translate: none;
-  transition: none;
-}
-
-.exp-ledger {
-  --gap: clamp(20px, 3vw, 44px);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
-}
-
-.exp-year {
+.exp-track {
+  --road-col: 184px;
+  --puck-size: 44px;
+  --sketch-stroke: 1.6px;
   position: relative;
-  min-width: 0;
+  margin-top: clamp(44px, 5.6vw, 84px);
+  padding-block: clamp(24px, 3vw, 40px) clamp(30px, 4vw, 52px);
 }
 
-/* the column rule, centred in the gap */
-.exp-year + .exp-year::before {
-  content: '';
+.exp-road {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.exp-trace-ghost {
+  fill: none;
+  stroke: rgba(11, 12, 14, 0.15);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2px 7px;
+}
+
+.exp-trace-ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exp-trace-tick {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+/* station nodes + index tags */
+.exp-node {
+  opacity: 0.58;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.exp-node.is-reached {
+  opacity: 1;
+}
+
+.exp-node-halo {
+  fill: var(--frame);
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  transition: stroke 220ms var(--ease-out);
+}
+
+.exp-node.is-reached .exp-node-halo {
+  stroke: var(--ink);
+}
+
+.exp-node-diamond {
+  fill: var(--frame);
+  stroke: var(--ink);
+  stroke-width: 1.3px;
+  transition: fill 220ms var(--ease-out);
+}
+
+.exp-node.is-reached .exp-node-diamond {
+  fill: var(--ink);
+}
+
+.exp-node-dot {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 220ms var(--ease-out), fill 220ms var(--ease-out);
+}
+
+.exp-node.is-reached .exp-node-dot {
+  fill: var(--frame);
+  transform: scale(1);
+}
+
+.exp-node-leader {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  stroke-dasharray: 2px 2px;
+  transition: stroke 220ms var(--ease-out);
+}
+
+.exp-node.is-reached .exp-node-leader {
+  stroke: var(--ink);
+}
+
+.exp-node-tag {
+  fill: var(--frame);
+  stroke: rgba(11, 12, 14, 0.26);
+  stroke-width: 1px;
+  transition: stroke 220ms var(--ease-out);
+}
+
+.exp-node.is-reached .exp-node-tag {
+  stroke: var(--ink);
+}
+
+.exp-node-num {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition: fill 220ms var(--ease-out);
+}
+
+.exp-node.is-reached .exp-node-num {
+  fill: var(--ink);
+}
+
+.exp-route-cap {
+  fill: var(--frame);
+  stroke: var(--ink);
+  stroke-width: 1.4px;
+}
+
+.exp-route-cap-line {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  stroke-linecap: round;
+}
+
+.exp-route-label {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- navigator puck + soft echoes ---------- */
+
+.exp-puck {
+  display: none;
+}
+
+.has-motion .exp-track.has-route .exp-puck {
+  display: block;
   position: absolute;
   top: 0;
-  bottom: 0;
-  left: calc(var(--gap) * -0.5);
-  width: 1px;
-  background: rgba(11, 12, 14, 0.08);
-  opacity: 0;
-}
-
-.exp-ledger-wrap.is-in .exp-year + .exp-year::before {
-  opacity: 1;
-  transition: opacity 0.9s var(--ease) 0.3s;
-}
-
-/* ---------- year head ---------- */
-
-.exp-year-head {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  padding-bottom: 18px;
-}
-
-/* the timeline rule, extended into the gaps so all three meet */
-.exp-year-head::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--gap) * -0.5);
-  right: calc(var(--gap) * -0.5);
-  bottom: 0;
-  height: 1px;
-  background: rgba(11, 12, 14, 0.2);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.exp-year:first-child .exp-year-head::before {
   left: 0;
+  width: var(--puck-size);
+  height: var(--puck-size);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0) translate(-50%, -50%);
 }
 
-.exp-year:last-child .exp-year-head::before {
-  right: 0;
+.exp-puck-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.exp-ledger-wrap.is-in .exp-year-head::before {
-  transform: scaleX(1);
-  transition: transform 0.9s var(--ease);
-  transition-delay: calc(var(--i, 0) * 100ms);
-}
-
-/* the pad sits on the rule */
-.exp-year-head::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -3.5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--frame);
-  border: 1.3px solid rgba(11, 12, 14, 0.35);
-  z-index: 1;
-}
-
-.exp-year.is-current .exp-year-head::after {
-  width: 8px;
-  height: 8px;
-  bottom: -4px;
-  background: var(--ink);
-  border-color: var(--ink);
-  animation: nowPulse 3s ease-in-out infinite;
-}
-
-.exp-year-num {
-  font-family: var(--font-display);
-  font-size: clamp(56px, 9.6vw, 144px);
-  font-weight: 800;
-  font-variation-settings: 'wdth' 100, 'wght' 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
-  line-height: 0.82;
-  color: var(--ink-2);
-  opacity: 0;
-}
-
-.exp-year.is-current .exp-year-num {
+.exp-puck--head {
+  z-index: 4;
   color: var(--ink);
 }
 
-.exp-ledger-wrap.is-in .exp-year-num {
-  animation: rise 0.8s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+.exp-puck--near {
+  z-index: 3;
+  color: var(--ink);
+  filter: blur(0.7px);
+}
+
+.exp-puck--far {
+  z-index: 2;
+  color: var(--ink);
+  filter: blur(2.2px);
+}
+
+.exp-puck-halo {
+  fill: var(--frame);
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+
+.exp-puck-tick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+  stroke-dasharray: 2px 3.4px;
+  opacity: 0.62;
+}
+
+.exp-puck-arrow,
+.exp-puck-dot {
+  fill: currentColor;
+}
+
+.exp-puck--near .exp-puck-tick,
+.exp-puck--near .exp-puck-arrow,
+.exp-puck--near .exp-puck-dot,
+.exp-puck--far .exp-puck-tick,
+.exp-puck--far .exp-puck-arrow,
+.exp-puck--far .exp-puck-dot {
+  display: none;
+}
+
+.exp-puck--near .exp-puck-halo,
+.exp-puck--far .exp-puck-halo {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ---------- steps along the route ---------- */
+
+.exp-steps {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 7vw, 104px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exp-step {
+  --tp: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--road-col) minmax(0, 1fr);
+  column-gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  min-height: clamp(280px, 25vw, 340px);
+}
+
+.has-motion .exp-step {
+  --tp: 0;
+}
+
+.exp-road-col {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+}
+
+/* station is invisible: the SVG draws the visible node on top of it */
+.exp-station {
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.exp-step--1 .exp-station,
+.exp-step--3 .exp-station {
+  justify-self: start;
+  margin-inline-start: 20px;
+}
+
+.exp-step--2 .exp-station {
+  justify-self: end;
+  margin-inline-end: 20px;
+}
+
+/* alternating sides */
+.exp-step--1 .exp-copy,
+.exp-step--3 .exp-copy {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.exp-step--1 .exp-visual,
+.exp-step--3 .exp-visual {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.exp-step--2 .exp-visual {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.exp-step--2 .exp-copy {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+}
+
+/* ---------- copy: blur-fades on the step's own progress ---------- */
+
+.exp-fx {
+  --p: clamp(0, calc((var(--tp, 1) - var(--a, 0)) / max(var(--b, 1) - var(--a, 0), 0.01)), 1);
+}
+
+.exp-copy {
+  min-width: 0;
+  max-width: 400px;
+  padding-top: 6px;
+}
+
+.exp-copy .exp-fx {
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * 18px));
+  filter: blur(calc((1 - var(--p)) * var(--reveal-blur)));
+}
+
+.has-motion .exp-copy .exp-fx {
+  will-change: transform, opacity, filter;
+}
+
+.exp-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exp-stage,
+.exp-now {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding-inline: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: var(--track-eyebrow);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.exp-stage {
+  border: 1px solid var(--ink);
+  color: var(--ink);
 }
 
 .exp-now {
-  padding: 3px 8px;
-  border: 1px solid var(--ink);
-  border-radius: var(--r-pill);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--band-ink);
+}
+
+.exp-num {
+  margin-top: 14px;
+  font-family: var(--font-ui);
+  font-size: clamp(64px, 7vw, 100px);
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  color: var(--ink-2);
+}
+
+.is-current-year .exp-num {
   color: var(--ink);
-  white-space: nowrap;
-  opacity: 0;
 }
 
-.exp-ledger-wrap.is-in .exp-now {
-  animation: fadeIn 0.7s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 260ms);
+.exp-headline {
+  margin-top: 12px;
+  font-size: clamp(23px, 2.2vw, 32px);
+  font-weight: 400;
+  letter-spacing: var(--track-h);
+  line-height: 1.14;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
-/* ---------- entries ---------- */
-
-.exp-list {
+.exp-entries {
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.1vw, 14px);
-  padding-top: clamp(18px, 2vw, 24px);
+  gap: 14px;
+  margin-top: 20px;
+  margin-bottom: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(11, 12, 14, 0.13);
+  list-style: none;
 }
 
 .exp-entry {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-columns: 17px minmax(0, 1fr);
   align-items: start;
   gap: 10px;
-  font-size: clamp(15px, 1.1vw, 18px);
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  line-height: 1.35;
-  color: var(--ink);
-  opacity: 0;
-  text-wrap: pretty;
-}
-
-.exp-ledger-wrap.is-in .exp-entry {
-  animation: rise 0.6s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 260ms);
 }
 
 .exp-entry-icon {
   display: inline-flex;
-  align-items: flex-start;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  color: var(--ink-3);
+  width: 17px;
+  height: 17px;
+  margin-top: 3px;
+  color: var(--ink-2);
 }
 
 .exp-entry-icon svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
-.exp-entry-dot {
-  width: 5px;
-  height: 5px;
-  margin-top: 7px;
-  border-radius: 50%;
-  background: var(--ink-3);
-}
-
-.exp-entry-title {
+.exp-entry-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   min-width: 0;
 }
 
-/* ---------- the ledger turns upright on small screens ---------- */
+.exp-entry-title {
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--ink);
+}
 
-@media (max-width: 980px) {
-  .exp-ledger {
-    grid-template-columns: 1fr;
-    gap: 0;
+.exp-entry-detail {
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ---------- hand-drawn visuals ---------- */
+
+.exp-visual {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exp-visual.exp-fx {
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * 24px)) scale(calc(0.97 + 0.03 * var(--p)));
+  transform-origin: 50% 50%;
+}
+
+.has-motion .exp-visual.exp-fx {
+  will-change: transform, opacity;
+}
+
+.exp-sketch {
+  display: block;
+  width: 100%;
+  max-width: 470px;
+  height: auto;
+  overflow: visible;
+  color: var(--ink);
+}
+
+.exp-sketch :where(path, circle, line) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--sketch-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.exp-sketch .exp-sketch-thin {
+  stroke-width: 1px;
+}
+
+.exp-draw,
+.exp-fade {
+  --p: clamp(0, calc((var(--tp, 1) - var(--a, 0)) / max(var(--b, 1) - var(--a, 0), 0.01)), 1);
+}
+
+.exp-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
+}
+
+.exp-fade {
+  opacity: var(--p);
+}
+
+.exp-sketch .exp-sketch-dash {
+  stroke-dasharray: 5px 6px;
+}
+
+.exp-sketch .exp-sketch-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.exp-sketch .exp-sketch-ring {
+  fill: var(--frame);
+  stroke-width: 1px;
+}
+
+.exp-svg-mono {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.exp-svg-label {
+  fill: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.exp-svg-mono--sm {
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+}
+
+.exp-svg-label--sm {
+  font-size: 12.5px;
+}
+
+/* ---------- tablet and phone: the route stays on the left ---------- */
+
+@media (max-width: 1023px) {
+  .exp-track {
+    --road-col: 64px;
+    --puck-size: 34px;
+    padding-block: 20px 28px;
   }
 
-  .exp-year {
-    padding-bottom: clamp(30px, 4vw, 44px);
+  .exp-steps {
+    gap: clamp(48px, 8vw, 72px);
   }
 
-  .exp-year:last-child {
-    padding-bottom: 0;
+  .exp-step {
+    grid-template-columns: var(--road-col) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+    min-height: 0;
   }
 
-  .exp-year + .exp-year::before {
-    display: none;
+  .exp-road-col {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-items: center;
+    padding-top: 10px;
   }
 
-  .exp-year-head::before {
-    left: 0;
-    right: 0;
+  .exp-step--1 .exp-station,
+  .exp-step--2 .exp-station,
+  .exp-step--3 .exp-station {
+    justify-self: center;
+    margin-inline: 0;
   }
 
-  .exp-year-num {
-    font-size: clamp(52px, 12vw, 84px);
+  .exp-step--1 .exp-copy,
+  .exp-step--2 .exp-copy,
+  .exp-step--3 .exp-copy {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    max-width: none;
+  }
+
+  .exp-step--1 .exp-visual,
+  .exp-step--2 .exp-visual,
+  .exp-step--3 .exp-visual {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+    padding-top: 18px;
+  }
+
+  .exp-visual {
+    width: 100%;
   }
 }
 
 @media (max-width: 620px) {
-  .exp-year-num {
-    font-size: clamp(48px, 14vw, 72px);
+  .exp-num {
+    font-size: clamp(56px, 16vw, 80px);
   }
 
-  .exp-now {
-    font-size: 9px;
+  .exp-headline {
+    font-size: 22px;
   }
 
-  .exp-entry {
+  .exp-entry-title {
     font-size: 15px;
   }
-}
 
-@keyframes fadeIn {
-  to {
-    opacity: 1;
+  .exp-entry-detail {
+    font-size: 14px;
+  }
+
+  .exp-step--1 .exp-visual,
+  .exp-step--2 .exp-visual,
+  .exp-step--3 .exp-visual {
+    padding-top: 14px;
   }
 }
 
-@keyframes nowPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(11, 12, 14, 0.18);
-  }
-
-  50% {
-    box-shadow: 0 0 0 6px rgba(11, 12, 14, 0);
-  }
-}
+/* ---------- reduced motion: show the finished drawing ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .exp-year-num,
-  .exp-now,
-  .exp-entry {
-    opacity: 1;
-    animation: none !important;
+  .exp-step {
+    --tp: 1;
   }
 
-  .exp-year-head::before {
+  .exp-fx,
+  .exp-draw,
+  .exp-fade {
+    --p: 1;
+  }
+
+  .exp-copy .exp-fx,
+  .exp-visual.exp-fx {
+    opacity: 1;
     transform: none;
-    transition: none;
+    filter: none;
   }
 
-  .exp-year + .exp-year::before {
+  .exp-draw {
+    stroke-dashoffset: 0;
+  }
+
+  .exp-fade {
+    opacity: 1;
+  }
+
+  .exp-node {
     opacity: 1;
     transition: none;
   }
 
-  .exp-year.is-current .exp-year-head::after {
-    animation: none;
+  .exp-node-dot {
+    transform: scale(1);
+    transition: none;
+  }
+
+  .exp-puck {
+    display: none !important;
   }
 }

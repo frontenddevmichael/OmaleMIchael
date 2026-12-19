@@ -4,19 +4,25 @@ import Home from './pages/Home'
 import CaseStudy from './pages/CaseStudy'
 import Resume from './pages/Resume'
 import NotFound from './pages/NotFound'
+import { initSmoothScroll, scrollToElement, scrollToTop } from './lib/scroll'
+
+function SmoothScroll() {
+  useEffect(() => initSmoothScroll(), [])
+  return null
+}
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
 
   useEffect(() => {
     if (hash) {
-      const target = document.querySelector(hash)
+      const target = document.querySelector<HTMLElement>(hash)
       if (target) {
-        target.scrollIntoView({ block: 'start' })
+        scrollToElement(target, -92)
         return
       }
     }
-    window.scrollTo(0, 0)
+    scrollToTop({ immediate: true })
   }, [pathname, hash])
 
   return null
@@ -25,6 +31,7 @@ function ScrollManager() {
 export default function App() {
   return (
     <>
+      <SmoothScroll />
       <ScrollManager />
       <Routes>
         <Route path="/" element={<Home />} />

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import { resume } from '../data/content'
 import { useScrub } from '../lib/hooks'
+import { scrollToTop } from '../lib/scroll'
 import { LetterReveal } from './LetterReveal'
 import { GitHubIcon, LinkedInIcon } from './icons'
 
@@ -18,6 +20,10 @@ function GmailIcon() {
       <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z" />
     </svg>
   )
+}
+
+function SketchPath({ d }: { d: string }) {
+  return <path d={d} pathLength={1} />
 }
 
 const phoneDigits = resume.phone.replace(/\D/g, '')
@@ -461,8 +467,7 @@ export function Footer() {
   const [lit, setLit] = useState(false)
 
   const toTop = () => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+    scrollToTop()
   }
 
   useEffect(() => {
@@ -829,6 +834,61 @@ export function Footer() {
       </div>
 
       <div className="footer-sky">
+        <Link
+          to="/resume"
+          className="footer-resume"
+          aria-label="Open Michael's resume"
+          onPointerMove={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect()
+            const x = (event.clientX - rect.left) / rect.width - 0.5
+            const y = (event.clientY - rect.top) / rect.height - 0.5
+            event.currentTarget.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`)
+            event.currentTarget.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`)
+          }}
+          onPointerLeave={(event) => {
+            event.currentTarget.style.setProperty('--ry', '0deg')
+            event.currentTarget.style.setProperty('--rx', '0deg')
+          }}
+        >
+          <span className="footer-resume-art" aria-hidden="true">
+            <svg viewBox="0 0 190 136">
+              <g className="footer-resume-sheet footer-resume-sheet--back">
+                <SketchPath d="M88 16 C 106 14, 130 16, 154 14 C 156 42, 154 70, 156 98" />
+              </g>
+              <g className="footer-resume-sheet">
+                <SketchPath d="M92 10 C 112 8, 136 10, 158 8 C 160 36, 158 64, 160 92 C 138 94, 116 92, 94 94 C 92 66, 93 38, 92 10 Z" />
+                <circle cx="106" cy="20" r="5" />
+                <SketchPath d="M116 17 C 126 16, 140 17, 150 16" />
+                <SketchPath d="M116 23 C 126 22, 138 23, 147 22" />
+                <SketchPath d="M101 36 C 115 35, 130 36, 145 35" />
+                <SketchPath d="M101 42 C 111 41, 121 42, 131 41" />
+                <SketchPath d="M101 48 C 116 47, 132 48, 147 46" />
+                <SketchPath d="M101 60 C 115 59, 130 60, 145 59" />
+                <SketchPath d="M101 66 C 111 65, 121 66, 131 65" />
+                <SketchPath d="M101 78 C 116 77, 132 78, 147 76" />
+                <SketchPath d="M101 84 C 111 83, 121 84, 131 83" />
+                <SketchPath d="M96 28 C 90 30, 90 39, 97 40 C 103 41, 103 32, 97 33" />
+                <SketchPath d="M134 78 L134 86 M140 72 L140 86 M146 75 L146 86" />
+                <SketchPath d="M110 88 C 116 84, 120 92, 126 88 C 132 84, 136 92, 142 87" />
+              </g>
+              <g className="footer-resume-arrow">
+                <SketchPath d="M14 112 C 36 108, 52 96, 68 78 C 74 71, 79 64, 84 56" />
+                <SketchPath d="M72 58 C 77 56, 81 55, 85 55" />
+                <SketchPath d="M82 69 C 84 64, 85 59, 85 55" />
+                <SketchPath d="M25 122 C 42 119, 57 110, 70 96" />
+              </g>
+              <g className="footer-resume-spark">
+                <SketchPath d="M48 30 L50 37 L57 39 L50 41 L48 48 L46 41 L39 39 L46 37 Z" />
+              </g>
+              <circle className="footer-resume-dot" cx="72" cy="48" r="1.2" />
+              <circle className="footer-resume-dot footer-resume-dot--blink" cx="62" cy="61" r="1" />
+            </svg>
+          </span>
+          <span className="footer-resume-label">
+            Open resume <span aria-hidden="true">↗</span>
+          </span>
+        </Link>
+
         <svg
           className="footer-desk"
           viewBox="0 0 800 219.5"

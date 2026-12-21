@@ -3,6 +3,7 @@ import { Hero } from '../components/Hero'
 import { CredibilityStrip } from '../components/CredibilityStrip'
 import { Work } from '../components/Work'
 import { Experience } from '../components/Experience'
+import { GithubActivity } from '../components/GithubActivity'
 import { Footer } from '../components/Footer'
 
 export default function Home() {
@@ -15,7 +16,7 @@ export default function Home() {
           <CredibilityStrip />
           <Work />
           <Experience />
-          <div className="pin-room" aria-hidden="true" />
+          <GithubActivity />
         </main>
       </div>
       <Footer />

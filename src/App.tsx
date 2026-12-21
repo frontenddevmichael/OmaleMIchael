@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import CaseStudy from './pages/CaseStudy'
 import Resume from './pages/Resume'
+import GithubLab from './pages/GithubLab'
 import NotFound from './pages/NotFound'
 import { initSmoothScroll, scrollToElement, scrollToTop } from './lib/scroll'
 
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/work/:slug" element={<CaseStudy />} />
         <Route path="/resume" element={<Resume />} />
+        <Route path="/github-lab" element={<GithubLab />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

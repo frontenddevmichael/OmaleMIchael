@@ -341,11 +341,25 @@ function buildRoute(
 
 function RoutePuck() {
   return (
-    <svg className="exp-puck-svg" viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false">
-      <circle className="exp-puck-halo" cx="22" cy="22" r="16.5" />
-      <circle className="exp-puck-tick" cx="22" cy="22" r="11" />
-      <path className="exp-puck-arrow" d="M22 3.5 L29.5 12.5 H14.5 Z" />
-      <circle className="exp-puck-dot" cx="22" cy="22" r="4.2" />
+    <svg className="exp-puck-svg exp-nib-svg" viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false">
+      {/* soft ink halo behind the nib */}
+      <circle className="exp-puck-halo" cx="22" cy="22" r="15" />
+      {/* classic drafting fountain nib pointing in direction of travel (up = -Y) */}
+      <g className="exp-nib-body">
+        {/* collar / ferrule */}
+        <path className="exp-nib-collar" d="M16.5 31.5 H27.5 L26 26 H18 Z" />
+        {/* split nib wings */}
+        <path
+          className="exp-nib-blade"
+          d="M17.8 26 L14.5 19.5 L22 5.5 L29.5 19.5 L26.2 26 Z"
+        />
+        {/* center ink slit */}
+        <path className="exp-nib-slit" d="M22 6.5 V18.5" />
+        {/* breather hole */}
+        <circle className="exp-nib-hole" cx="22" cy="20" r="2.1" />
+        {/* wet ink bead right at the tip */}
+        <circle className="exp-nib-drop" cx="22" cy="5.5" r="1.8" />
+      </g>
     </svg>
   )
 }
@@ -395,6 +409,7 @@ export function Experience() {
           const echoDist = Math.max(0, dist - echo.lag)
           const point = route!.centerPath.getPointAtLength(echoDist)
           const ahead = route!.centerPath.getPointAtLength(Math.min(route!.totalLen, echoDist + 3))
+          // Head nib points directly forward along the path, leaving the ink line behind its tip
           const angle =
             Math.atan2(ahead.y - point.y, ahead.x - point.x) * (180 / Math.PI) + 90
           const visible = echo.lag === 0 || dist > echo.lag + 2

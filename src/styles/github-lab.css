@@ -1,0 +1,630 @@
+/* ============================================================
+   GitHub Contributions Lab — preview page comparing 3 concepts
+   Native to the warm paper (--frame) and ink (--ink) system.
+   ============================================================ */
+
+.ghl-page {
+  min-height: 100svh;
+  background: var(--frame);
+  color: var(--ink);
+  padding: 0 var(--page-x) clamp(96px, 12vw, 160px);
+}
+
+.ghl-shell {
+  max-width: var(--max);
+  margin-inline: auto;
+}
+
+/* ---------- top bar ---------- */
+
+.ghl-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  background: rgba(228, 228, 225, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.ghl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition: color 0.2s var(--ease);
+}
+
+.ghl-back:hover {
+  color: var(--ink);
+}
+
+.ghl-jumps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ghl-jump {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.ghl-jump:hover {
+  background: rgba(11, 12, 14, 0.06);
+  color: var(--ink);
+}
+
+/* ---------- intro ---------- */
+
+.ghl-hero {
+  padding: clamp(56px, 8vw, 108px) 0 clamp(40px, 5vw, 68px);
+  border-bottom: 1px solid var(--line);
+}
+
+.ghl-eyebrow {
+  color: var(--ink-2);
+}
+
+.ghl-title {
+  margin-top: 14px;
+  font-size: clamp(38px, 5.8vw, 80px);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  max-width: 16ch;
+}
+
+.ghl-lede {
+  margin-top: 20px;
+  max-width: 58ch;
+  font-size: 16.5px;
+  color: var(--ink-2);
+}
+
+.ghl-notice {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(11, 12, 14, 0.045);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.ghl-notice-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* ---------- concept section frame ---------- */
+
+.ghl-section {
+  padding: clamp(64px, 8vw, 112px) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ghl-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(28px, 3.6vw, 44px);
+}
+
+.ghl-section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+}
+
+.ghl-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  background: var(--ink);
+  color: var(--band-ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ghl-section-title {
+  margin-top: 10px;
+  font-size: clamp(28px, 3.6vw, 48px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+
+.ghl-section-desc {
+  margin-top: 10px;
+  max-width: 56ch;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+
+.ghl-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid rgba(11, 12, 14, 0.18);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.ghl-replay:hover {
+  background: var(--ink);
+  color: var(--band-ink);
+  transform: translateY(-1px);
+}
+
+/* ---------- shared readout bar ---------- */
+
+.ghl-stage {
+  position: relative;
+  background: linear-gradient(180deg, rgba(250, 250, 249, 0.52) 0%, rgba(241, 241, 238, 0.42) 100%);
+  border: 1px solid rgba(11, 12, 14, 0.07);
+  border-radius: clamp(18px, 2.2vw, 28px);
+  padding: clamp(18px, 2.6vw, 32px);
+  overflow: hidden;
+}
+
+.ghl-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ghl-readout-primary {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.ghl-readout-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.ghl-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ghl-legend-sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   01 — Isometric Commit Skyline (Canvas 2D)
+   ============================================================ */
+
+.iso-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  min-height: 290px;
+  max-height: 520px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.iso-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================
+   02 — Tactile Relief Pin-Board (CSS Grid + magnetic ripple)
+   ============================================================ */
+
+.relief-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 18px 8px 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.relief-inner {
+  min-width: 720px;
+}
+
+.relief-months {
+  position: relative;
+  height: 18px;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.relief-month-label {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.relief-board {
+  --mx: -999px;
+  --my: -999px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(52, minmax(0, 1fr));
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(3px, 0.35vw, 5px);
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(11, 12, 14, 0.03);
+  box-shadow: inset 0 1px 3px rgba(11, 12, 14, 0.07);
+}
+
+.relief-pin {
+  --lift: 0;
+  --base-h: 0;
+  --ink-a: 0.055;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: rgba(11, 12, 14, var(--ink-a));
+  transform: translateY(calc((var(--lift) * -7px) - (var(--base-h) * 2.5px)))
+    scale(calc(1 + var(--lift) * 0.14));
+  box-shadow:
+    0 calc(1px + var(--base-h) * 2px + var(--lift) * 6px)
+      calc(1px + var(--base-h) * 3px + var(--lift) * 10px)
+      rgba(11, 12, 14, calc(0.06 + var(--base-h) * 0.16 + var(--lift) * 0.22)),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.25 + var(--base-h) * 0.14));
+  transition:
+    opacity 0.55s var(--ease-out),
+    transform 0.16s var(--ease-out),
+    box-shadow 0.16s var(--ease-out),
+    outline-color 0.14s var(--ease);
+  transition-delay: var(--sweep-delay, 0ms), 0ms, 0ms, 0ms;
+  will-change: transform, box-shadow;
+  cursor: pointer;
+}
+
+.relief-board.is-sweeping .relief-pin {
+  opacity: 0;
+  transform: translateY(8px) scale(0.75);
+}
+
+.relief-pin[data-level='0'] {
+  --ink-a: 0.05;
+  --base-h: 0;
+  box-shadow: inset 0 1px 2px rgba(11, 12, 14, 0.08);
+}
+
+.relief-pin[data-level='1'] {
+  --ink-a: 0.19;
+  --base-h: 0.25;
+}
+
+.relief-pin[data-level='2'] {
+  --ink-a: 0.4;
+  --base-h: 0.5;
+}
+
+.relief-pin[data-level='3'] {
+  --ink-a: 0.68;
+  --base-h: 0.78;
+}
+
+.relief-pin[data-level='4'] {
+  --ink-a: 0.96;
+  --base-h: 1;
+}
+
+.relief-pin.is-active {
+  z-index: 3;
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.relief-pin:focus-visible {
+  z-index: 4;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   03 — Topographic Commit Terrain (Self-drawing SVG ridgeline)
+   ============================================================ */
+
+.topo-wrap {
+  position: relative;
+  width: 100%;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.topo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.topo-area {
+  fill: var(--surface-2);
+  fill-opacity: 0.72;
+}
+
+.topo-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.2s var(--ease-out), opacity 0.25s var(--ease);
+}
+
+.topo-wrap.is-drawing .topo-line {
+  stroke-dashoffset: 1;
+  transition: none;
+}
+
+.topo-caliper {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  pointer-events: none;
+}
+
+.topo-peak-dot {
+  fill: var(--frame);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.topo-month-text {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   Shared stats colophon + repo index cards preview
+   ============================================================ */
+
+.ghl-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.ghl-stat {
+  padding: clamp(18px, 2.4vw, 28px) clamp(14px, 2vw, 24px);
+}
+
+.ghl-stat + .ghl-stat {
+  border-left: 1px solid var(--line);
+}
+
+.ghl-stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.ghl-stat-val {
+  margin-top: 8px;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ghl-stat-sub {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.ghl-repos {
+  margin-top: clamp(28px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 22px);
+}
+
+.ghl-repo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(20px, 2.4vw, 26px);
+  background: var(--surface-2);
+  border: 1px solid rgba(11, 12, 14, 0.06);
+  border-radius: 16px;
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 1px 0 rgba(11, 12, 14, 0.04), 0 14px 28px -22px rgba(11, 12, 14, 0.25);
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+}
+
+.ghl-repo:hover {
+  transform: translateY(-5px) rotate(0deg);
+  box-shadow: 0 1px 0 rgba(11, 12, 14, 0.05), 0 24px 40px -24px rgba(11, 12, 14, 0.32);
+}
+
+.ghl-repo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ghl-repo-name {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.ghl-repo-arrow {
+  font-size: 14px;
+  color: var(--ink-3);
+  transition: transform 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.ghl-repo:hover .ghl-repo-arrow {
+  transform: translate(2px, -2px);
+  color: var(--ink);
+}
+
+.ghl-repo-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.ghl-repo-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.ghl-repo-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.ghl-spark {
+  width: 68px;
+  height: 22px;
+  overflow: visible;
+}
+
+.ghl-spark path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .ghl-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ghl-stat:nth-child(3) {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .ghl-stat:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+
+  .ghl-repos {
+    grid-template-columns: 1fr;
+  }
+
+  .ghl-repo {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .ghl-nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .iso-wrap {
+    aspect-ratio: 4 / 3;
+    min-height: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relief-pin,
+  .topo-line,
+  .ghl-repo {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .relief-board.is-sweeping .relief-pin {
+    opacity: 1;
+    transform: none;
+  }
+}

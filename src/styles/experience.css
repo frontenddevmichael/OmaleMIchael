@@ -218,29 +218,41 @@
 
 .exp-puck-halo {
   fill: var(--frame);
+  stroke: rgba(11, 12, 14, 0.22);
+  stroke-width: 1px;
+}
+
+.exp-nib-blade {
+  fill: var(--frame);
   stroke: currentColor;
   stroke-width: 1.5px;
+  stroke-linejoin: round;
 }
 
-.exp-puck-tick {
-  fill: none;
+.exp-nib-collar {
+  fill: currentColor;
   stroke: currentColor;
   stroke-width: 1px;
-  stroke-dasharray: 2px 3.4px;
-  opacity: 0.62;
+  stroke-linejoin: round;
 }
 
-.exp-puck-arrow,
-.exp-puck-dot {
+.exp-nib-slit {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3px;
+  stroke-linecap: round;
+}
+
+.exp-nib-hole {
   fill: currentColor;
 }
 
-.exp-puck--near .exp-puck-tick,
-.exp-puck--near .exp-puck-arrow,
-.exp-puck--near .exp-puck-dot,
-.exp-puck--far .exp-puck-tick,
-.exp-puck--far .exp-puck-arrow,
-.exp-puck--far .exp-puck-dot {
+.exp-nib-drop {
+  fill: currentColor;
+}
+
+.exp-puck--near .exp-nib-body,
+.exp-puck--far .exp-nib-body {
   display: none;
 }
 

@@ -1,64 +1,466 @@
 /* ============================================================
-   Credibility colophon — numbered cells on a hairline band
+   Credibility colophon — Pixel-perfect Figma UI3 Auto-Layout
+   frame where cursors draw the grid and write the cell copy.
    ============================================================ */
 
 .strip {
+  --figma-blue: #0d99ff;
+  --figma-purple: #9747ff;
+  --figma-green: #1bc47d;
+  --figma-pink: #ff24bd;
+
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
+  margin-block: 14px;
 }
 
-/* the band itself stays put, the cells rise into it */
 .strip.reveal {
   opacity: 1;
   translate: none;
+  filter: none;
   transition: none;
 }
 
-.strip-item {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: clamp(12px, 1.6vw, 22px);
-  padding: clamp(16px, 2.1vw, 26px) 0 clamp(18px, 2.3vw, 28px);
+/* ---------- Figma UI3 layer label & bottom dimension pill ---------- */
+
+.strip-figma-label {
+  position: absolute;
+  top: -21px;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--figma-blue);
   opacity: 0;
-  translate: 0 12px;
-  filter: blur(var(--reveal-blur));
-  transition: opacity 0.7s var(--ease), translate 0.7s var(--ease),
-    filter 0.7s var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms);
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 0.4s var(--ease-out) 0.12s, transform 0.4s var(--ease-out) 0.12s;
+  pointer-events: none;
+  user-select: none;
 }
 
-.strip.is-in .strip-item {
-  opacity: 1;
-  translate: none;
-  filter: blur(0);
+.strip-figma-al-icon {
+  width: 11px;
+  height: 11px;
+  flex: none;
 }
 
-/* hairlines between cells, drawn on the cell so the band stays one object */
-.strip-item + .strip-item::before {
-  content: '';
+.strip.is-in .strip-figma-label {
+  animation: stripChromeLifecycle 2.15s var(--ease-out) 0.12s forwards;
+}
+
+.strip-figma-dims {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.92);
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--figma-blue);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.strip.is-in .strip-figma-dims {
+  animation: stripDimsLifecycle 1.95s var(--ease-out) 0.28s forwards;
+}
+
+@keyframes stripChromeLifecycle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  18%, 74% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes stripDimsLifecycle {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.92);
+  }
+  18%, 74% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.94);
+  }
+}
+
+/* ---------- 1px Figma selection frame + 8x8 corner resize handles ---------- */
+
+/* Selection frame draws in blue, then settles into subtle finished ink hairlines */
+.strip-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(13, 153, 255, 0.55);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.strip-rule--top {
+  top: 0;
+  transition:
+    transform 0.8s var(--ease-out) 0.05s,
+    background-color 0.65s var(--ease-out) 1.95s;
+}
+
+.strip-rule--bot {
+  bottom: 0;
+  transition:
+    transform 0.8s var(--ease-out) 0.16s,
+    background-color 0.65s var(--ease-out) 1.95s;
+}
+
+.strip-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(13, 153, 255, 0.55);
+  transform-origin: top center;
+  transform: scaleY(0);
+  transition:
+    transform 0.5s var(--ease-out) 0.12s,
+    opacity 0.6s var(--ease-out) 1.95s;
+  pointer-events: none;
+}
+
+.strip-edge--l {
+  left: 0;
+}
+
+.strip-edge--r {
+  right: 0;
+  transition-delay: 0.28s, 1.95s;
+}
+
+.strip.is-in .strip-rule {
+  transform: scaleX(1);
+  background: rgba(11, 12, 14, 0.09);
+}
+
+.strip.is-in .strip-edge {
+  transform: scaleY(1);
+  opacity: 0;
+}
+
+/* Exact Figma 8x8px white squares dissolve once Polish finishes */
+.strip-handle {
+  position: absolute;
+  z-index: 3;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1px solid var(--figma-blue);
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(11, 12, 14, 0.14);
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+
+.strip.is-in .strip-handle {
+  animation: stripHandleLifecycle 1.9s var(--ease-out) 0.2s forwards;
+}
+
+@keyframes stripHandleLifecycle {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  16%, 76% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.strip-handle--tl { top: -4px; left: -4px; }
+.strip-handle--tr { top: -4px; right: -4px; }
+.strip-handle--bl { bottom: -4px; left: -4px; }
+.strip-handle--br { bottom: -4px; right: -4px; }
+
+.strip-divider {
   position: absolute;
   left: 0;
   top: clamp(14px, 1.9vw, 24px);
   bottom: clamp(16px, 2.1vw, 26px);
   width: 1px;
-  background: rgba(11, 12, 14, 0.12);
-  display: none
+  background: rgba(13, 153, 255, 0.3);
+  transform-origin: top center;
+  transform: scaleY(0);
+  transition:
+    transform 0.55s var(--ease-out) calc(0.24s + var(--i, 0) * 140ms),
+    background-color 0.65s var(--ease-out) 1.95s;
+  pointer-events: none;
 }
 
-.strip-item + .strip-item {
-  padding-left: clamp(16px, 2.2vw, 30px);
+.strip.is-in .strip-divider {
+  transform: scaleY(1);
+  background: rgba(11, 12, 14, 0.1);
 }
 
-.strip-index {
-  flex: none;
-  padding-top: 2px;
-  font-size: 10.5px;
+/* Figma Auto-Layout pink spacing guide (revealed on hover) */
+.strip-al-gap {
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 36, 189, 0.12) 0 3px,
+    transparent 3px 6px
+  );
+  border-left: 1px solid rgba(255, 36, 189, 0.35);
+  border-right: 1px solid rgba(255, 36, 189, 0.35);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+}
+
+.strip:hover .strip-al-gap {
+  opacity: 1;
+}
+
+.strip-al-pill {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--figma-pink);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+/* ---------- Pixel-accurate Figma multiplayer cursors ---------- */
+
+.strip-cursor {
+  display: inline-flex;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.strip-cursor--blue {
+  color: var(--figma-blue);
+}
+
+.strip-cursor--purple {
+  color: var(--figma-purple);
+}
+
+.strip-cursor--green {
+  color: var(--figma-green);
+}
+
+.strip-cursor-arrow {
+  width: 15px;
+  height: 19px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.26));
+}
+
+/* Exact Figma asymmetric name pill tucked under the cursor tail */
+.strip-cursor-tag {
+  margin-top: 12px;
+  margin-left: -2px;
+  padding: 2px 7px;
+  border-radius: 2px 8px 8px 8px;
+  background: currentColor;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(11, 12, 14, 0.22);
+}
+
+.strip-cursor .strip-cursor-tag {
+  color: #ffffff;
+}
+
+.strip-draw-grid {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.strip.is-in .strip-draw-grid {
+  animation: stripGridDraw 1.05s cubic-bezier(0.32, 0.72, 0, 1) 0.05s forwards;
+}
+
+@keyframes stripGridDraw {
+  0% {
+    opacity: 0;
+    left: 0%;
+    top: -6px;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    left: 96%;
+    top: -6px;
+  }
+  82% {
+    opacity: 1;
+    left: 66%;
+    top: 78%;
+  }
+  100% {
+    opacity: 0;
+    left: 98%;
+    top: 86%;
+  }
+}
+
+.strip-write-copy {
+  position: absolute;
+  top: 28px;
+  left: 4%;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.strip.is-in .strip-write-copy {
+  animation: stripWriteCopy 1.35s cubic-bezier(0.32, 0.72, 0, 1) 0.3s forwards;
+}
+
+@keyframes stripWriteCopy {
+  0% {
+    opacity: 0;
+    left: 4%;
+  }
+  12% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 1;
+    left: 28%;
+  }
+  65% {
+    opacity: 1;
+    left: 62%;
+  }
+  90% {
+    opacity: 1;
+    left: 92%;
+  }
+  100% {
+    opacity: 0;
+    left: 96%;
+  }
+}
+
+.strip-caret {
+  width: 1.5px;
+  height: 22px;
+  background: var(--figma-purple);
+  box-shadow: 0 0 6px rgba(151, 71, 255, 0.5);
+}
+
+/* Third cursor ("Polish") sweeps in to finalize & convert the wireframe into finished UI */
+.strip-polish-cursor {
+  position: absolute;
+  top: 72%;
+  left: 88%;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.strip.is-in .strip-polish-cursor {
+  animation: stripPolishSweep 1.15s cubic-bezier(0.32, 0.72, 0, 1) 1.45s forwards;
+}
+
+@keyframes stripPolishSweep {
+  0% {
+    opacity: 0;
+    left: 92%;
+    top: 84%;
+  }
+  18% {
+    opacity: 1;
+    left: 68%;
+    top: 20%;
+  }
+  48% {
+    opacity: 1;
+    left: 34%;
+    top: 66%;
+  }
+  76% {
+    opacity: 1;
+    left: 6%;
+    top: -4px;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    left: -2%;
+    top: -12px;
+    transform: scale(1);
+  }
+}
+
+/* ---------- cells & text write-wipe ---------- */
+
+.strip-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: clamp(18px, 2.2vw, 26px) clamp(18px, 2vw, 26px);
+  transition: background-color 0.2s var(--ease);
+  cursor: default;
+}
+
+.strip-item:hover {
+  background: rgba(13, 153, 255, 0.03);
+}
+
+.strip-item.is-selected {
+  box-shadow: inset 0 0 0 1px rgba(13, 153, 255, 0.65);
 }
 
 .strip-body {
@@ -66,6 +468,17 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+  flex: 1;
+  opacity: 0;
+  clip-path: inset(0 100% -6px 0);
+  transition:
+    opacity 0.55s var(--ease-out) calc(0.32s + var(--i, 0) * 240ms),
+    clip-path 0.65s var(--ease-out) calc(0.32s + var(--i, 0) * 240ms);
+}
+
+.strip.is-in .strip-body {
+  opacity: 1;
+  clip-path: inset(0 0 -6px 0);
 }
 
 .strip-name {
@@ -82,37 +495,106 @@
   color: var(--ink-2);
 }
 
-/* ---------- narrow screens: the band turns into a list ---------- */
+/* ---------- Inline Figma text-layer editing ---------- */
+
+.strip-editable {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 2px;
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+  cursor: text;
+  transition: outline-color 0.16s var(--ease);
+}
+
+.strip-editable:hover {
+  outline-color: rgba(13, 153, 255, 0.45);
+}
+
+.strip-input {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: rgba(13, 153, 255, 0.06);
+  outline: 1.5px solid var(--figma-blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+  font: inherit;
+  color: inherit;
+  caret-color: var(--figma-blue);
+}
+
+.strip-input--name {
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.strip-input--detail {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* ---------- narrow screens: stacks cleanly ---------- */
 
 @media (max-width: 760px) {
   .strip {
     grid-template-columns: 1fr;
   }
 
+  .strip-draw-grid,
+  .strip-write-copy,
+  .strip-polish-cursor,
+  .strip-al-gap {
+    display: none;
+  }
+
   .strip-item {
-    padding: 15px 0;
+    padding: 16px 14px;
   }
 
-  .strip-item + .strip-item {
-    padding-left: 0;
-  }
-
-  .strip-item + .strip-item::before {
+  .strip-divider {
     left: 0;
     right: 0;
     top: 0;
     bottom: auto;
     width: auto;
     height: 1px;
-    background: rgba(11, 12, 14, 0.08);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .strip.is-in .strip-divider {
+    transform: scaleX(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .strip-item {
+  .strip-rule,
+  .strip-edge,
+  .strip-divider {
+    transform: none;
+    transition: none;
+  }
+
+  .strip-edge,
+  .strip-figma-label,
+  .strip-figma-dims,
+  .strip-handle,
+  .strip-draw-grid,
+  .strip-write-copy,
+  .strip-polish-cursor {
+    display: none;
+  }
+
+  .strip-body {
     opacity: 1;
-    translate: none;
-    filter: none;
+    clip-path: none;
     transition: none;
   }
 }

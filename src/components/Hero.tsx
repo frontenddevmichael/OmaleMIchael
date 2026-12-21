@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { profile } from '../data/content'
 import { useParallax } from '../lib/hooks'
 import { sectionClick } from '../lib/scroll'
@@ -117,6 +117,7 @@ function ToolSketch({ name, style }: { name: ToolName; style?: CSSProperties }) 
 /* ---------- hero ---------- */
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null)
   const wordRef = useParallax<HTMLHeadingElement>(0.07, 30)
   const figureRef = useParallax<HTMLDivElement>(-0.1, 44)
   const sparkRef = useParallax<HTMLSpanElement>(0.2, 80)
@@ -132,8 +133,60 @@ export function Hero() {
     return () => window.clearInterval(id)
   }, [roles.length])
 
+  // Subtle 3D mouse depth between the wordmark, pencil tools, and foreground portrait
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let targetX = 0
+    let targetY = 0
+    let curX = 0
+    let curY = 0
+    let frame = 0
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.08
+      curY += (targetY - curY) * 0.08
+      hero.style.setProperty('--mx', curX.toFixed(4))
+      hero.style.setProperty('--my', curY.toFixed(4))
+
+      if (Math.abs(targetX - curX) > 0.002 || Math.abs(targetY - curY) > 0.002) {
+        frame = requestAnimationFrame(tick)
+      } else {
+        frame = 0
+      }
+    }
+
+    const start = () => {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const rect = hero.getBoundingClientRect()
+      targetX = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2
+      targetY = ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2
+      start()
+    }
+
+    const onLeave = () => {
+      targetX = 0
+      targetY = 0
+      start()
+    }
+
+    hero.addEventListener('pointermove', onMove, { passive: true })
+    hero.addEventListener('pointerleave', onLeave)
+    return () => {
+      hero.removeEventListener('pointermove', onMove)
+      hero.removeEventListener('pointerleave', onLeave)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+
   return (
-    <section id="hero" className="hero" aria-labelledby="hero-name">
+    <section id="hero" ref={heroRef} className="hero" aria-labelledby="hero-name">
       <p className="hero-note">
         <span className="sr-only">
           Frontend web developer and mobile app developer, and UI/UX designer for both.
@@ -141,17 +194,23 @@ export function Hero() {
 
         <span className="hero-role" aria-hidden="true">
           <span className="hero-role-lead">Frontend</span>
-          <span className="hero-role-roll">
-            {roles.map((role, index) => (
-              <span
-                key={role}
-                className={`roll-word${index === roleIndex ? ' is-active' : ''}${
-                  index === prevIndex ? ' is-prev' : ''
-                }`}
-              >
-                {role}
-              </span>
-            ))}
+          <span className="hero-role-box">
+            <i className="hero-handle hero-handle--tl" />
+            <i className="hero-handle hero-handle--tr" />
+            <i className="hero-handle hero-handle--bl" />
+            <i className="hero-handle hero-handle--br" />
+            <span className="hero-role-roll">
+              {roles.map((role, index) => (
+                <span
+                  key={role}
+                  className={`roll-word${index === roleIndex ? ' is-active' : ''}${
+                    index === prevIndex ? ' is-prev' : ''
+                  }`}
+                >
+                  {role}
+                </span>
+              ))}
+            </span>
           </span>
         </span>
 
@@ -206,6 +265,17 @@ export function Hero() {
           </a>
           <a className="hero-link" href="#contact" onClick={sectionClick}>
             Get in touch
+          </a>
+        </div>
+
+        <div className="hero-side" aria-label="Studio status">
+          <span className="hero-side-status">
+            <i className="hero-live-dot" aria-hidden="true" />
+            <span>Lagos · Available</span>
+          </span>
+          <a className="hero-scroll-hint" href="#projects" onClick={sectionClick}>
+            <span>Scroll</span>
+            <span aria-hidden="true">↓</span>
           </a>
         </div>
       </div>

@@ -11,18 +11,16 @@
    ============================================================ */
 
 .nav-wrap {
-  --glass-bg: rgba(250, 250, 249, 0.74);
-  --glass-border: rgba(11, 12, 14, 0.08);
-  --glass-specular: rgba(255, 255, 255, 0.86);
-  --glass-ink: rgba(11, 12, 14, 0.92);
-  --glass-ink-mute: rgba(11, 12, 14, 0.54);
-  --glass-pill: rgba(255, 255, 255, 0.9);
-  --glass-pill-shadow:
-    0 2px 8px -2px rgba(11, 12, 14, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --island-bg: #000000;
+  --island-border: rgba(255, 255, 255, 0.12);
+  --island-specular: rgba(255, 255, 255, 0.16);
+  --glass-ink: rgba(255, 255, 255, 0.96);
+  --glass-ink-mute: rgba(255, 255, 255, 0.56);
+  --glass-pill: rgba(255, 255, 255, 0.16);
+  --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   --glass-shadow:
-    0 16px 36px -16px rgba(11, 12, 14, 0.2),
-    0 2px 6px rgba(11, 12, 14, 0.05);
+    0 20px 42px -18px rgba(0, 0, 0, 0.72),
+    0 2px 8px rgba(0, 0, 0, 0.24);
   --spring: cubic-bezier(0.32, 0.72, 0, 1);
 
   position: sticky;
@@ -37,17 +35,6 @@
   pointer-events: none;
 }
 
-.nav-wrap.is-dark {
-  --glass-bg: rgba(18, 20, 23, 0.76);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-specular: rgba(255, 255, 255, 0.2);
-  --glass-ink: rgba(250, 250, 249, 0.96);
-  --glass-ink-mute: rgba(250, 250, 249, 0.58);
-  --glass-pill: rgba(255, 255, 255, 0.16);
-  --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  --glass-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.65);
-}
-
 .nav-island {
   position: relative;
   z-index: 2;
@@ -57,21 +44,13 @@
   height: 50px;
   padding: 5px;
   border-radius: 999px;
-  background: var(--glass-bg);
+  background: var(--island-bg);
   color: var(--glass-ink);
-  border: 0.5px solid var(--glass-border);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 0.5px solid var(--island-border);
   box-shadow:
-    inset 0 1px 0 var(--glass-specular),
-    inset 0 -0.5px 0 rgba(11, 12, 14, 0.05),
+    inset 0 1px 0 var(--island-specular),
     var(--glass-shadow);
   pointer-events: auto;
-  transition:
-    background-color 0.4s var(--spring),
-    border-color 0.4s var(--spring),
-    color 0.4s var(--spring),
-    box-shadow 0.4s var(--spring);
   animation: navGlassIn 0.75s var(--spring) both;
 }
 
@@ -164,17 +143,41 @@
   color: var(--glass-ink);
   white-space: nowrap;
   opacity: 1;
+  filter: blur(0);
   transform: scale(1);
   transition:
-    opacity 0.22s var(--spring) 0.1s,
-    transform 0.3s var(--spring) 0.08s;
+    opacity 0.28s var(--spring) 0.1s,
+    filter 0.34s var(--spring) 0.08s,
+    transform 0.34s var(--spring) 0.08s;
 }
 
 .nav-wrap.is-expanded .nav-compact-chip {
   opacity: 0;
+  filter: blur(6px);
   transform: scale(0.92);
   pointer-events: none;
   transition-delay: 0s;
+}
+
+/* Blur-fade morph every time the active section changes */
+.nav-morph-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  animation: navBlurMorph 0.42s var(--spring) both;
+}
+
+@keyframes navBlurMorph {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translate3d(0, 4px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .nav-island-links {
@@ -184,15 +187,18 @@
   gap: 2px;
   height: 38px;
   opacity: 0;
-  transform: scale(0.96);
+  filter: blur(6px);
+  transform: scale(0.95);
   pointer-events: none;
   transition:
-    opacity 0.26s var(--spring),
-    transform 0.36s var(--spring);
+    opacity 0.28s var(--spring),
+    filter 0.36s var(--spring),
+    transform 0.38s var(--spring);
 }
 
 .nav-wrap.is-expanded .nav-island-links {
   opacity: 1;
+  filter: blur(0);
   transform: scale(1);
   pointer-events: auto;
   transition-delay: 0.08s;
@@ -426,14 +432,14 @@
     margin-bottom: 10px;
     padding: 12px;
     border-radius: 26px;
-    background: var(--glass-bg);
+    background: rgba(12, 13, 15, 0.9);
     color: var(--glass-ink);
-    border: 0.5px solid var(--glass-border);
-    backdrop-filter: blur(28px) saturate(195%);
-    -webkit-backdrop-filter: blur(28px) saturate(195%);
+    border: 0.5px solid var(--island-border);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
     box-shadow:
-      inset 0 1px 0 var(--glass-specular),
-      0 24px 48px -16px rgba(11, 12, 14, 0.28);
+      inset 0 1px 0 var(--island-specular),
+      0 24px 48px -16px rgba(0, 0, 0, 0.65);
     pointer-events: none;
     opacity: 0;
     transform-origin: bottom center;
@@ -458,7 +464,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 4px 10px 12px;
-    border-bottom: 0.5px solid var(--glass-border);
+    border-bottom: 0.5px solid var(--island-border);
     margin-bottom: 6px;
   }
 
@@ -549,7 +555,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-island {
+  .nav-island,
+  .nav-morph-swap {
     animation: none;
   }
 

@@ -49,7 +49,7 @@
 
 .exp-trace-ghost {
   fill: none;
-  stroke: rgba(11, 12, 14, 0.15);
+  stroke: rgba(11, 12, 14, 0.14);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -59,9 +59,31 @@
 .exp-trace-ink {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 1.7;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.exp-bus-ghost {
+  fill: none;
+  stroke: rgba(11, 12, 14, 0.08);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exp-bus-ink {
+  fill: none;
+  stroke: rgba(11, 12, 14, 0.34);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exp-pcb-via {
+  fill: var(--frame);
+  stroke: rgba(11, 12, 14, 0.38);
+  stroke-width: 1.1;
 }
 
 .exp-trace-tick {
@@ -218,41 +240,43 @@
 
 .exp-puck-halo {
   fill: var(--frame);
-  stroke: rgba(11, 12, 14, 0.22);
+  stroke: rgba(11, 12, 14, 0.24);
   stroke-width: 1px;
 }
 
-.exp-nib-blade {
-  fill: var(--frame);
-  stroke: currentColor;
-  stroke-width: 1.5px;
-  stroke-linejoin: round;
-}
-
-.exp-nib-collar {
-  fill: currentColor;
-  stroke: currentColor;
+.exp-circuit-chip {
+  fill: var(--ink);
+  stroke: var(--ink);
   stroke-width: 1px;
-  stroke-linejoin: round;
 }
 
-.exp-nib-slit {
+.exp-circuit-pins {
   fill: none;
-  stroke: currentColor;
+  stroke: var(--ink);
   stroke-width: 1.3px;
   stroke-linecap: round;
 }
 
-.exp-nib-hole {
-  fill: currentColor;
+.exp-circuit-dir {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.exp-nib-drop {
-  fill: currentColor;
+.exp-circuit-core {
+  fill: #0d99ff;
 }
 
-.exp-puck--near .exp-nib-body,
-.exp-puck--far .exp-nib-body {
+.exp-puck--near .exp-circuit-chip,
+.exp-puck--near .exp-circuit-pins,
+.exp-puck--near .exp-circuit-dir,
+.exp-puck--near .exp-circuit-core,
+.exp-puck--far .exp-circuit-chip,
+.exp-puck--far .exp-circuit-pins,
+.exp-puck--far .exp-circuit-dir,
+.exp-puck--far .exp-circuit-core {
   display: none;
 }
 
@@ -347,19 +371,205 @@
 }
 
 .exp-copy {
+  --box-p: clamp(0, calc((var(--tp, 1) - 0.04) / 0.2), 1);
+  position: relative;
   min-width: 0;
   max-width: 400px;
-  padding-top: 6px;
+  padding: 18px 20px 20px;
 }
 
-.exp-copy .exp-fx {
+/* Figma frame that drags open from top-left before text writes in */
+.exp-copy-box {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(13, 153, 255, 0.45);
+  border-radius: 6px;
+  background: rgba(250, 250, 249, 0.34);
+  transform-origin: 0 0;
+  transform: scale(calc(0.15 + var(--box-p) * 0.85));
+  opacity: clamp(0, calc(var(--box-p) * 1.4), 1);
+  pointer-events: none;
+  transition: border-color 0.25s var(--ease-out);
+}
+
+.exp-step.is-current .exp-copy-box {
+  border-color: rgba(13, 153, 255, 0.85);
+}
+
+.exp-handle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  border: 1px solid #0d99ff;
+}
+
+.exp-handle--tl {
+  top: -3.5px;
+  left: -3.5px;
+}
+.exp-handle--tr {
+  top: -3.5px;
+  right: -3.5px;
+}
+.exp-handle--bl {
+  bottom: -3.5px;
+  left: -3.5px;
+}
+.exp-handle--br {
+  bottom: -3.5px;
+  right: -3.5px;
+}
+
+/* Figma multiplayer cursors (blue, purple, coral) */
+.exp-figma-cursor {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 3px;
+  pointer-events: none;
+  color: #0d99ff;
+}
+
+.exp-figma-cursor--purple {
+  color: #9747ff;
+}
+
+.exp-figma-cursor--coral {
+  color: #ff7262;
+}
+
+.exp-figma-cursor--green {
+  color: #1bc47d;
+}
+
+.exp-figma-arrow {
+  width: 15px;
+  height: 19px;
+  filter: drop-shadow(0 2px 4px rgba(11, 12, 14, 0.22));
+}
+
+.exp-figma-tag {
+  margin-top: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: currentColor;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(11, 12, 14, 0.22);
+}
+
+/* Force tag text white even though currentColor is the cursor tint */
+.exp-figma-cursor .exp-figma-tag {
+  color: #ffffff;
+}
+
+.exp-frame-label {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #0d99ff;
+  white-space: nowrap;
+}
+
+.exp-frame-size {
+  position: absolute;
+  bottom: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #0d99ff;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.exp-step.is-current .exp-frame-size {
+  opacity: 1;
+}
+
+.exp-drag-cursor {
+  position: absolute;
+  right: -10px;
+  bottom: -14px;
+  opacity: clamp(0, calc((1 - var(--box-p)) * 3.5), 1);
+}
+
+/* Purple multiplayer cursor typing/editing text inside the opened container */
+.exp-type-cursor {
+  position: absolute;
+  z-index: 4;
+  left: 24px;
+  top: 118px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.exp-step.is-reached .exp-type-cursor {
+  opacity: 1;
+  animation: expBotType 7.4s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+
+@keyframes expBotType {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(170px, 4px, 0);
+  }
+  38% {
+    transform: translate3d(170px, 4px, 0);
+  }
+  58% {
+    transform: translate3d(42px, 56px, 0);
+  }
+  78% {
+    transform: translate3d(210px, 60px, 0);
+  }
+}
+
+.exp-caret {
+  width: 2px;
+  height: 24px;
+  border-radius: 1px;
+  background: #9747ff;
+  box-shadow: 0 0 8px rgba(151, 71, 255, 0.55);
+  animation: expCaretBlink 0.75s steps(2, end) infinite;
+}
+
+@keyframes expCaretBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+/* Text writes in left-to-right once the container opens */
+.exp-copy .exp-write {
+  position: relative;
+  z-index: 1;
   opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * 18px));
-  filter: blur(calc((1 - var(--p)) * var(--reveal-blur)));
+  clip-path: inset(0 calc((1 - var(--p)) * 100%) -6px 0);
+  transform: translateY(calc((1 - var(--p)) * 6px));
 }
 
 .has-motion .exp-copy .exp-fx {
-  will-change: transform, opacity, filter;
+  will-change: clip-path, transform, opacity;
 }
 
 .exp-meta {
@@ -477,10 +687,81 @@
 /* ---------- hand-drawn visuals ---------- */
 
 .exp-visual {
+  position: relative;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Autonomous team multiplayer cursors collaborating on the diagram */
+.exp-bot-cursor {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.exp-step.is-reached .exp-bot-cursor {
+  opacity: 1;
+}
+
+.exp-bot-cursor--vector {
+  top: 24%;
+  left: 18%;
+}
+
+.exp-step.is-reached .exp-bot-cursor--vector {
+  animation: expBotVector 8.2s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+
+.exp-bot-cursor--dev {
+  top: 64%;
+  left: 68%;
+}
+
+.exp-step.is-reached .exp-bot-cursor--dev {
+  animation: expBotDev 9.4s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+
+@keyframes expBotVector {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(135px, -18px, 0);
+  }
+  34% {
+    transform: translate3d(135px, -18px, 0);
+  }
+  56% {
+    transform: translate3d(215px, 68px, 0);
+  }
+  74% {
+    transform: translate3d(68px, 84px, 0);
+  }
+  88% {
+    transform: translate3d(68px, 84px, 0);
+  }
+}
+
+@keyframes expBotDev {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  22% {
+    transform: translate3d(-110px, -42px, 0);
+  }
+  42% {
+    transform: translate3d(-110px, -42px, 0);
+  }
+  65% {
+    transform: translate3d(-195px, 16px, 0);
+  }
+  82% {
+    transform: translate3d(-45px, 28px, 0);
+  }
 }
 
 .exp-visual.exp-fx {
@@ -663,10 +944,23 @@
   }
 
   .exp-copy .exp-fx,
+  .exp-copy .exp-write,
   .exp-visual.exp-fx {
     opacity: 1;
+    clip-path: none;
     transform: none;
     filter: none;
+  }
+
+  .exp-copy-box {
+    opacity: 1;
+    transform: none;
+  }
+
+  .exp-drag-cursor,
+  .exp-type-cursor,
+  .exp-bot-cursor {
+    display: none;
   }
 
   .exp-draw {

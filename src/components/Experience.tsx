@@ -48,6 +48,7 @@ type RouteGeometry = {
   totalLen: number
   inkPath: SVGPathElement
   inkLen: number
+  busPaths: Array<{ el: SVGPathElement; len: number }>
   nodes: SVGGElement[]
   stationFractions: number[]
 }
@@ -74,12 +75,15 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node
 }
 
-/** A rectilinear path with soft rounded elbows, like a circuit trace. */
-function roundedTraceD(points: Pt[], radius: number): string {
+/** A true PCB circuit trace with crisp 45-degree chamfered corners. */
+function pcbTraceD(points: Pt[], chamfer: number, offsetX = 0): string {
   const filtered: Pt[] = []
   for (const point of points) {
+    const shifted = { x: point.x + offsetX, y: point.y }
     const last = filtered[filtered.length - 1]
-    if (!last || Math.hypot(point.x - last.x, point.y - last.y) > 0.5) filtered.push(point)
+    if (!last || Math.hypot(shifted.x - last.x, shifted.y - last.y) > 0.5) {
+      filtered.push(shifted)
+    }
   }
   if (filtered.length < 2) return ''
 
@@ -96,13 +100,13 @@ function roundedTraceD(points: Pt[], radius: number): string {
     const v2y = next.y - cur.y
     const len1 = Math.hypot(v1x, v1y) || 1
     const len2 = Math.hypot(v2x, v2y) || 1
-    const r = Math.min(radius, len1 / 2, len2 / 2)
+    const r = Math.min(chamfer, len1 / 2.2, len2 / 2.2)
     const beforeX = cur.x + (v1x / len1) * r
     const beforeY = cur.y + (v1y / len1) * r
     const afterX = cur.x + (v2x / len2) * r
     const afterY = cur.y + (v2y / len2) * r
     d += ` L ${beforeX.toFixed(1)} ${beforeY.toFixed(1)}`
-    d += ` Q ${cur.x.toFixed(1)} ${cur.y.toFixed(1)} ${afterX.toFixed(1)} ${afterY.toFixed(1)}`
+    d += ` L ${afterX.toFixed(1)} ${afterY.toFixed(1)}`
   }
 
   const last = filtered[filtered.length - 1]!
@@ -160,20 +164,46 @@ function buildRoute(
   roadSvg.setAttribute('viewBox', `0 0 ${trackRect.width.toFixed(0)} ${trackRect.height.toFixed(0)}`)
   roadLayer.replaceChildren()
 
-  const traceD = roundedTraceD(waypoints, isDesktop ? 18 : 11)
+  const chamfer = isDesktop ? 22 : 12
+  const traceD = pcbTraceD(waypoints, chamfer, 0)
   const centerPath = svgEl('path', { d: traceD, fill: 'none', stroke: 'none' })
   roadLayer.appendChild(centerPath)
 
   const totalLen = centerPath.getTotalLength()
   if (!Number.isFinite(totalLen) || totalLen <= 1) return null
 
-  // The route ahead is a light dotted trace; ink draws over it as you scroll.
+  // Parallel PCB bus traces flanking the main signal line
+  const busOffsets = isDesktop ? [-8, 8] : [-5, 5]
+  const busPaths: Array<{ el: SVGPathElement; len: number }> = []
+  for (const offset of busOffsets) {
+    const busD = pcbTraceD(waypoints, chamfer, offset)
+    roadLayer.appendChild(svgEl('path', { class: 'exp-bus-ghost', d: busD }))
+    const busInk = svgEl('path', { class: 'exp-bus-ink', d: busD })
+    roadLayer.appendChild(busInk)
+    const bLen = busInk.getTotalLength()
+    busInk.style.strokeDasharray = `${bLen}`
+    busInk.style.strokeDashoffset = `${bLen}`
+    busPaths.push({ el: busInk, len: bLen })
+  }
+
+  // Main center signal trace
   roadLayer.appendChild(svgEl('path', { class: 'exp-trace-ghost', d: traceD }))
   const inkPath = svgEl('path', { class: 'exp-trace-ink', d: traceD })
   roadLayer.appendChild(inkPath)
   const inkLen = inkPath.getTotalLength()
   inkPath.style.strokeDasharray = `${inkLen}`
   inkPath.style.strokeDashoffset = `${inkLen}`
+
+  // PCB solder vias at elbow waypoints
+  const vias = svgEl('g', { class: 'exp-pcb-vias' })
+  for (let i = 1; i < waypoints.length - 1; i++) {
+    const wp = waypoints[i]!
+    const vx = wp.x + (i % 2 === 0 ? (isDesktop ? 8 : 5) : (isDesktop ? -8 : -5))
+    vias.appendChild(
+      svgEl('circle', { class: 'exp-pcb-via', cx: vx.toFixed(1), cy: wp.y.toFixed(1), r: isDesktop ? '2.6' : '1.9' }),
+    )
+  }
+  roadLayer.appendChild(vias)
 
   // survey ticks on straight vertical stretches + little registration marks
   const decor = svgEl('g', { class: 'exp-trace-decor' })
@@ -336,30 +366,43 @@ function buildRoute(
   }
   roadLayer.appendChild(caps)
 
-  return { centerPath, totalLen, inkPath, inkLen, nodes, stationFractions }
+  return { centerPath, totalLen, inkPath, inkLen, busPaths, nodes, stationFractions }
+}
+
+function FigmaCursor({
+  label,
+  tone = 'blue',
+  className = '',
+}: {
+  label?: string
+  tone?: 'blue' | 'purple' | 'coral' | 'green'
+  className?: string
+}) {
+  return (
+    <span className={`exp-figma-cursor exp-figma-cursor--${tone} ${className}`} aria-hidden="true">
+      <svg className="exp-figma-arrow" viewBox="0 0 18 22" fill="none">
+        <path
+          d="M2 2L15.5 10.5L9.2 12.2L6.2 18.5L2 2Z"
+          fill="currentColor"
+          stroke="#ffffff"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {label ? <span className="exp-figma-tag">{label}</span> : null}
+    </span>
+  )
 }
 
 function RoutePuck() {
   return (
-    <svg className="exp-puck-svg exp-nib-svg" viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false">
-      {/* soft ink halo behind the nib */}
-      <circle className="exp-puck-halo" cx="22" cy="22" r="15" />
-      {/* classic drafting fountain nib pointing in direction of travel (up = -Y) */}
-      <g className="exp-nib-body">
-        {/* collar / ferrule */}
-        <path className="exp-nib-collar" d="M16.5 31.5 H27.5 L26 26 H18 Z" />
-        {/* split nib wings */}
-        <path
-          className="exp-nib-blade"
-          d="M17.8 26 L14.5 19.5 L22 5.5 L29.5 19.5 L26.2 26 Z"
-        />
-        {/* center ink slit */}
-        <path className="exp-nib-slit" d="M22 6.5 V18.5" />
-        {/* breather hole */}
-        <circle className="exp-nib-hole" cx="22" cy="20" r="2.1" />
-        {/* wet ink bead right at the tip */}
-        <circle className="exp-nib-drop" cx="22" cy="5.5" r="1.8" />
-      </g>
+    <svg className="exp-puck-svg exp-circuit-svg" viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false">
+      {/* PCB signal ring + directional chevron + IC core */}
+      <circle className="exp-puck-halo" cx="22" cy="22" r="14.5" />
+      <rect className="exp-circuit-chip" x="15.5" y="15.5" width="13" height="13" rx="2.5" />
+      <path className="exp-circuit-pins" d="M19 12.5V15.5 M25 12.5V15.5 M19 28.5V31.5 M25 28.5V31.5 M12.5 19H15.5 M12.5 25H15.5 M28.5 19H31.5 M28.5 25H31.5" />
+      <path className="exp-circuit-dir" d="M18.5 7.5L22 3.5L25.5 7.5" />
+      <circle className="exp-circuit-core" cx="22" cy="22" r="2.8" />
     </svg>
   )
 }
@@ -418,6 +461,9 @@ export function Experience() {
         })
 
         route.inkPath.style.strokeDashoffset = `${(route.inkLen * (1 - progress)).toFixed(1)}`
+        for (const bus of route.busPaths) {
+          bus.el.style.strokeDashoffset = `${(bus.len * (1 - progress)).toFixed(1)}`
+        }
       }
 
       let currentIndex = -1
@@ -539,36 +585,55 @@ export function Experience() {
                 </div>
 
                 <div className="exp-copy">
+                  {/* Figma component frame that drags open before text writes in */}
+                  <span className="exp-copy-box" aria-hidden="true">
+                    <span className="exp-frame-label">◇ {group.when} / {meta.stage}</span>
+                    <i className="exp-handle exp-handle--tl" />
+                    <i className="exp-handle exp-handle--tr" />
+                    <i className="exp-handle exp-handle--bl" />
+                    <i className="exp-handle exp-handle--br" />
+                    <span className="exp-frame-size">Auto · Hug</span>
+                    <span className="exp-drag-cursor">
+                      <FigmaCursor label="Michael" tone="blue" />
+                    </span>
+                  </span>
+
+                  {/* Second multiplayer cursor actively typing/editing the copy */}
+                  <span className="exp-type-cursor" aria-hidden="true">
+                    <span className="exp-caret" />
+                    <FigmaCursor label="Copy" tone="purple" />
+                  </span>
+
                   <div
-                    className="exp-meta exp-fx"
-                    style={{ '--a': 0.08, '--b': 0.3 } as CSSProperties}
+                    className="exp-meta exp-fx exp-write"
+                    style={{ '--a': 0.18, '--b': 0.34 } as CSSProperties}
                   >
                     <span className="exp-stage">{meta.stage}</span>
                     {group.current ? <span className="exp-now">Now</span> : null}
                   </div>
 
                   <h3
-                    className="exp-num exp-fx"
-                    style={{ '--a': 0.1, '--b': 0.36 } as CSSProperties}
+                    className="exp-num exp-fx exp-write"
+                    style={{ '--a': 0.22, '--b': 0.42 } as CSSProperties}
                   >
                     {group.when}
                   </h3>
 
                   <p
-                    className="exp-headline exp-fx"
-                    style={{ '--a': 0.16, '--b': 0.42 } as CSSProperties}
+                    className="exp-headline exp-fx exp-write"
+                    style={{ '--a': 0.28, '--b': 0.5 } as CSSProperties}
                   >
                     {meta.headline}
                   </p>
 
                   <ul className="exp-entries">
                     {group.entries.map((entry, entryIndex) => {
-                      const start = 0.26 + entryIndex * 0.07
+                      const start = 0.36 + entryIndex * 0.08
                       return (
                         <li
-                          className="exp-entry exp-fx"
+                          className="exp-entry exp-fx exp-write"
                           key={entry.title}
-                          style={{ '--a': start, '--b': start + 0.28 } as CSSProperties}
+                          style={{ '--a': start, '--b': start + 0.24 } as CSSProperties}
                         >
                           <span className="exp-entry-icon" aria-hidden="true">
                             {entry.kind === 'school' ? (
@@ -593,10 +658,17 @@ export function Experience() {
 
                 <div
                   className="exp-visual exp-fx"
-                  style={{ '--a': 0.2, '--b': 0.52 } as CSSProperties}
+                  style={{ '--a': 0.16, '--b': 0.48 } as CSSProperties}
                   aria-hidden="true"
                 >
                   <ExpArt step={index} />
+                  {/* Autonomous multiplayer team cursors collaborating on the canvas */}
+                  <span className="exp-bot-cursor exp-bot-cursor--vector">
+                    <FigmaCursor label="UI" tone="coral" />
+                  </span>
+                  <span className="exp-bot-cursor exp-bot-cursor--dev">
+                    <FigmaCursor label="Dev" tone="green" />
+                  </span>
                 </div>
               </li>
             )

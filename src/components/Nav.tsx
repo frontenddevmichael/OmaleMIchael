@@ -143,8 +143,6 @@ export function Nav() {
 
   const [hovered, setHovered] = useState<number | null>(null)
   const [pointerIn, setPointerIn] = useState(false)
-  const [atWater, setAtWater] = useState(false)
-  const [scrollReveal, setScrollReveal] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0, opacity: 0 })
   const [linksWidth, setLinksWidth] = useState<number | null>(null)
@@ -160,18 +158,16 @@ export function Nav() {
   const activeIndex = items.findIndex((item) => item.active)
   const targetIndex = hovered ?? activeIndex
   const atHero = onHome && (activeSection === 'hero' || activeSection === null)
-  const forceExpanded = atHero || atWater || !onHome
   const activeItem = activeIndex >= 0 ? items[activeIndex]! : null
   const activeLabel = activeItem ? activeItem.label : 'Michael'
+  const activeKey = activeItem ? activeItem.key : 'hero'
 
-  // Expanded at hero, footer water, non-home pages, hover/focus, deliberate scroll-up, or manual toggle
-  const expanded = forceExpanded || pointerIn || hovered !== null || scrollReveal || menuOpen
+  // Expands automatically ONLY in the Hero section (or on non-home pages),
+  // plus deliberate hover/tap. Never expands on scroll after Hero.
+  const expanded = atHero || !onHome || pointerIn || hovered !== null || menuOpen
 
-  // 60fps scroll-progress ring + smooth scroll-direction reveal (zero React re-renders per frame)
+  // 60fps scroll-progress ring (zero React re-renders, zero scroll-expansion)
   useEffect(() => {
-    let lastY = window.scrollY
-    let upAccum = 0
-    let downAccum = 0
     let frame = 0
 
     const update = () => {
@@ -185,26 +181,6 @@ export function Nav() {
 
       if (ringRef.current) {
         ringRef.current.style.strokeDashoffset = (RING_C * (1 - progress)).toFixed(2)
-      }
-
-      const delta = y - lastY
-      lastY = y
-
-      if (y < 48) {
-        upAccum = 0
-        downAccum = 0
-        setScrollReveal(false)
-        return
-      }
-
-      if (delta < -1.5) {
-        upAccum += -delta
-        downAccum = 0
-        if (upAccum > 44) setScrollReveal(true)
-      } else if (delta > 1.5) {
-        downAccum += delta
-        upAccum = 0
-        if (downAccum > 30) setScrollReveal(false)
       }
     }
 
@@ -220,22 +196,6 @@ export function Nav() {
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [pathname])
-
-  // Adaptive polarity: Light Liquid Glass over paper -> Dark Liquid Glass over WebGL water
-  useEffect(() => {
-    const water = document.querySelector<HTMLElement>('.footer-water')
-    if (!water || !('IntersectionObserver' in window)) {
-      setAtWater(false)
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setAtWater(Boolean(entry?.isIntersecting)),
-      { threshold: 0.08 },
-    )
-    observer.observe(water)
-    return () => observer.disconnect()
   }, [pathname])
 
   // Escape & outside-tap dismissal
@@ -316,7 +276,7 @@ export function Nav() {
   return (
     <div
       ref={navRef}
-      className={`nav-wrap${expanded ? ' is-expanded' : ''}${atWater ? ' is-dark' : ''}${menuOpen ? ' is-sheet-open' : ''}`}
+      className={`nav-wrap${expanded ? ' is-expanded' : ''}${menuOpen ? ' is-sheet-open' : ''}`}
     >
       {/* Mobile-only subtle backdrop scrim when action sheet is open */}
       <div
@@ -401,17 +361,19 @@ export function Nav() {
           <span className="nav-monogram" aria-hidden="true">M</span>
         </a>
 
-        {/* Mobile compact label */}
+        {/* Mobile compact label (blur-fade morphs on section change) */}
         <button
           type="button"
           className="nav-mobile-current"
           onClick={() => setMenuOpen((o) => !o)}
           aria-label="Toggle navigation menu"
         >
-          <span className="nav-island-icon">
-            {activeItem ? activeItem.icon : <HomeIcon />}
+          <span key={activeKey} className="nav-morph-swap">
+            <span className="nav-island-icon">
+              {activeItem ? activeItem.icon : <HomeIcon />}
+            </span>
+            <span>{activeLabel}</span>
           </span>
-          <span>{activeLabel}</span>
         </button>
 
         {/* Desktop & Tablet morphing center chamber (width transitions smoothly in 1 layer) */}
@@ -419,19 +381,21 @@ export function Nav() {
           className="nav-chamber"
           style={linksWidth ? ({ width: `${linksWidth}px` } as CSSProperties) : undefined}
         >
-          {/* Compact reading pill (shown when collapsed) */}
+          {/* Compact reading pill (blur-fade morphs per section change) */}
           <button
             ref={compactRef}
             type="button"
             className="nav-compact-chip"
             tabIndex={expanded ? -1 : 0}
             aria-hidden={expanded}
-            onClick={() => setMenuOpen(true)}
+            onClick={() => setMenuOpen((o) => !o)}
           >
-            <span className="nav-island-icon">
-              {activeItem ? activeItem.icon : <HomeIcon />}
+            <span key={activeKey} className="nav-morph-swap">
+              <span className="nav-island-icon">
+                {activeItem ? activeItem.icon : <HomeIcon />}
+              </span>
+              <span>{activeLabel}</span>
             </span>
-            <span>{activeLabel}</span>
           </button>
 
           {/* Full segmented Liquid Glass links (shown when expanded) */}

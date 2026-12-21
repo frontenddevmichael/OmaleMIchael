@@ -15,8 +15,17 @@ export default function Home() {
           <Hero />
           <CredibilityStrip />
           <Work />
-          <Experience />
-          <GithubActivity />
+          <div className="journey-canvas">
+            <div className="journey-bar" aria-hidden="true">
+              <span className="journey-frame-tag">
+                <span className="journey-diamond" />
+                <span>experience-and-shipping</span>
+              </span>
+              <span className="journey-zoom">2024 → LIVE · 100%</span>
+            </div>
+            <Experience />
+            <GithubActivity />
+          </div>
         </main>
       </div>
       <Footer />

@@ -189,9 +189,18 @@ export function GithubActivity() {
       className={`nb${isIn ? ' is-in' : ''}`}
       aria-labelledby="gha-title"
     >
-      {/* Beat 0: Dashed thread drops from Experience's NOW cap into the top pushpin */}
+      {/* Figma prototype connector noodle exiting Experience's NOW cap into the Notice Board */}
       <div className="nb-connector" aria-hidden="true">
-        <span className="nb-connector-line" />
+        <svg className="nb-proto-svg" viewBox="0 0 120 132" fill="none">
+          <circle className="nb-proto-origin" cx="60" cy="8" r="4.5" />
+          <path
+            className="nb-proto-line"
+            pathLength={1}
+            d="M60 12 C 60 44, 42 56, 60 82 C 72 99, 60 110, 60 122"
+          />
+          <path className="nb-proto-arrow" d="M54.5 115 L60 123 L65.5 115" />
+        </svg>
+        <span className="nb-proto-pill">on scroll → live output</span>
         <span className="nb-connector-pin" />
       </div>
 

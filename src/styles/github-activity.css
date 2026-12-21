@@ -1,52 +1,159 @@
 /* ============================================================
+   Unified Figma Canvas: Experience -> Prototype Connector ->
+   Notice Board, all sharing one subtle dot-grid artboard.
+   ============================================================ */
+
+.journey-canvas {
+  position: relative;
+  padding: clamp(20px, 2.8vw, 36px) clamp(10px, 2vw, 28px) 0;
+  border-radius: 28px;
+  border: 1px solid rgba(11, 12, 14, 0.06);
+  background-image: radial-gradient(rgba(11, 12, 14, 0.055) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+}
+
+.journey-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  user-select: none;
+}
+
+.journey-frame-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #0d99ff;
+  font-weight: 500;
+}
+
+.journey-diamond {
+  width: 7px;
+  height: 7px;
+  border: 1.2px solid #0d99ff;
+  transform: rotate(45deg);
+}
+
+.journey-zoom {
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+}
+
+/* ============================================================
    Notice Board: Native smooth scroll with one-shot staggered
    blur-fade morph choreography (.nb.is-in). Zero JS on scroll!
    ============================================================ */
 
 .nb {
   position: relative;
-  /* Pull right up to Experience's NOW cap by cancelling .stack's vertical gap */
-  margin-top: calc(-1 * clamp(64px, 8vw, 140px) - 20px);
+  /* Dock the Figma prototype origin ring directly onto Experience's NOW cap */
+  margin-top: calc(-1 * clamp(44px, 4.8vw, 66px));
   padding: 0 0 clamp(44px, 6vw, 88px);
 }
 
-/* ---------- Beat 0: connector extends from Experience's NOW cap ---------- */
+/* ---------- Beat 0: Figma prototype connector noodle from NOW cap ---------- */
 
 .nb-connector {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: clamp(16px, 2.4vw, 28px);
+  margin-bottom: clamp(14px, 2.2vw, 24px);
 }
 
-.nb-connector-line {
-  width: 1.4px;
-  height: clamp(92px, 11vw, 152px);
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(11, 12, 14, 0.52) 0 4px,
-    transparent 4px 10px
-  );
-  transform-origin: top center;
-  transform: scaleY(0);
+.nb-proto-svg {
+  width: 120px;
+  height: 128px;
+  overflow: visible;
+}
+
+.nb-proto-origin {
+  fill: var(--frame);
+  stroke: #0d99ff;
+  stroke-width: 1.8;
   opacity: 0;
-  transition: transform 0.7s var(--ease-out), opacity 0.6s var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.4);
+  transition: opacity 0.4s var(--ease-out), transform 0.45s var(--ease-out);
 }
 
-.nb.is-in .nb-connector-line {
-  transform: scaleY(1);
+.nb.is-in .nb-proto-origin {
   opacity: 1;
+  transform: scale(1);
+}
+
+.nb-proto-line {
+  fill: none;
+  stroke: #0d99ff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.85s var(--ease-out) 0.12s;
+}
+
+.nb.is-in .nb-proto-line {
+  stroke-dashoffset: 0;
+}
+
+.nb-proto-arrow {
+  fill: none;
+  stroke: #0d99ff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out) 0.65s;
+}
+
+.nb.is-in .nb-proto-arrow {
+  opacity: 1;
+}
+
+.nb-proto-pill {
+  position: absolute;
+  top: 52px;
+  left: calc(50% + 18px);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #0d99ff;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -6px rgba(13, 153, 255, 0.55);
+  opacity: 0;
+  transform: translate3d(-6px, 0, 0);
+  transition: opacity 0.45s var(--ease-out) 0.38s, transform 0.45s var(--ease-out) 0.38s;
+}
+
+.nb.is-in .nb-proto-pill {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .nb-connector-pin {
   width: 12px;
   height: 12px;
+  margin-top: -2px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 32%, #52565c 0%, #101214 72%);
   box-shadow: 0 2px 6px rgba(11, 12, 14, 0.38);
   transform: scale(0.35);
   opacity: 0;
-  transition: transform 0.45s var(--ease-out) 0.25s, opacity 0.45s var(--ease-out) 0.25s;
+  transition: transform 0.45s var(--ease-out) 0.65s, opacity 0.45s var(--ease-out) 0.65s;
 }
 
 .nb.is-in .nb-connector-pin {
@@ -61,8 +168,6 @@
   max-width: 1220px;
   margin-inline: auto;
   padding: clamp(16px, 2.6vw, 34px) clamp(4px, 2vw, 28px) clamp(24px, 3vw, 40px);
-  background-image: radial-gradient(rgba(11, 12, 14, 0.04) 0.6px, transparent 0.6px);
-  background-size: 24px 24px;
 }
 
 /* ---------- self-drawing twine strings ---------- */
@@ -684,6 +789,8 @@
 
 .nb.is-in .nb-note:hover {
   transform: translate3d(0, calc(var(--note-y, 0px) - 8px), 0) scale(1.01) rotate(0deg);
+  outline: 1.5px solid #0d99ff;
+  outline-offset: 3px;
   transition-delay: 0s;
   transition-duration: 0.28s;
   z-index: 5;
@@ -808,7 +915,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nb-connector-line,
+  .nb-proto-origin,
+  .nb-proto-line,
+  .nb-proto-arrow,
+  .nb-proto-pill,
   .nb-connector-pin,
   .nb-twine-path,
   .nb-sketch,
@@ -820,6 +930,7 @@
   .nb-note,
   .nb-callout {
     opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
     filter: none !important;
     clip-path: none !important;
     transform: none !important;

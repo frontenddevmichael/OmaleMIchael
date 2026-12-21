@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useActiveSection } from '../lib/hooks'
 import { sectionClick } from '../lib/scroll'
@@ -36,6 +43,14 @@ function ContactIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <rect x="3.75" y="5.5" width="16.5" height="13" rx="2.75" />
       <path d="m4.75 7.75 6.2 4.6a1.75 1.75 0 0 0 2.1 0l6.2-4.6" />
+    </svg>
+  )
+}
+
+function ChevronIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m6 9.5 6 6 6-6" />
     </svg>
   )
 }
@@ -97,7 +112,7 @@ export function Nav() {
   ]
 
   const [hovered, setHovered] = useState<number | null>(null)
-  const [compact, setCompact] = useState(false)
+  const [pointerIn, setPointerIn] = useState(false)
   const [atWater, setAtWater] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [pill, setPill] = useState({ left: 0, width: 0, opacity: 0 })
@@ -106,34 +121,17 @@ export function Nav() {
   const toggleRef = useRef<HTMLButtonElement>(null)
   const linksRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Array<HTMLElement | null>>([])
+  const leaveTimer = useRef<number | null>(null)
 
   const activeIndex = items.findIndex((item) => item.active)
   const targetIndex = hovered ?? activeIndex
   const atHero = onHome && activeSection === 'hero'
   const forceExpanded = atHero || atWater
-  const currentItem = activeIndex >= 0 ? items[activeIndex] : null
+  const noActive = activeIndex < 0
 
-  useEffect(() => {
-    let lastY = window.scrollY
-    let ticking = false
-
-    const update = () => {
-      ticking = false
-      const y = window.scrollY
-      if (y > lastY + 8 && y > 120) setCompact(true)
-      else if (y < lastY - 8) setCompact(false)
-      lastY = y
-    }
-
-    const onScroll = () => {
-      if (ticking) return
-      ticking = true
-      requestAnimationFrame(update)
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  /* One expansion rule for both breakpoints: hero, water, hover/focus,
+     or the mobile toggle. Everything else is the single active chip. */
+  const expanded = noActive || forceExpanded || pointerIn || hovered !== null || menuOpen
 
   useEffect(() => {
     const water = document.querySelector<HTMLElement>('.footer-water')
@@ -172,6 +170,32 @@ export function Nav() {
     }
   }, [menuOpen])
 
+  /* Hover expansion is mouse-only so touch taps do not flicker it open. */
+  const handlePointerEnter = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType !== 'mouse') return
+    if (leaveTimer.current) {
+      window.clearTimeout(leaveTimer.current)
+      leaveTimer.current = null
+    }
+    setPointerIn(true)
+  }
+
+  const handlePointerLeave = () => {
+    if (leaveTimer.current) window.clearTimeout(leaveTimer.current)
+    leaveTimer.current = window.setTimeout(() => {
+      setPointerIn(false)
+      /* Keep hover state alive while keyboard focus is still inside. */
+      if (!navRef.current?.contains(document.activeElement)) setHovered(null)
+    }, 140)
+  }
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current) window.clearTimeout(leaveTimer.current)
+    },
+    [],
+  )
+
   useEffect(() => {
     const measure = () => {
       const link = linksRef.current
@@ -189,30 +213,31 @@ export function Nav() {
 
     measure()
     const observer = linksRef.current ? new ResizeObserver(measure) : null
-    if (linksRef.current && observer) observer.observe(linksRef.current)
+    if (observer && linksRef.current) {
+      observer.observe(linksRef.current)
+      for (const item of itemRefs.current) if (item) observer.observe(item)
+    }
     window.addEventListener('resize', measure)
     return () => {
       observer?.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [targetIndex, compact, pathname, activeSection])
+  }, [targetIndex, expanded, pathname, activeSection])
 
   const closeMenu = () => setMenuOpen(false)
 
   return (
     <div
       ref={navRef}
-      className={`nav-wrap${compact && activeIndex >= 0 && !forceExpanded ? ' is-compact' : ''}`}
+      className={`nav-wrap${expanded ? ' is-expanded' : ''}`}
     >
       <nav
         className="nav-island"
         aria-label="Primary"
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
       >
-        <div
-          className="nav-island-links"
-          ref={linksRef}
-          onPointerLeave={() => setHovered(null)}
-        >
+        <div className="nav-island-links" id="nav-island-links" ref={linksRef}>
           <span
             className="nav-island-pill"
             aria-hidden="true"
@@ -235,9 +260,12 @@ export function Nav() {
                 to={item.to}
                 className={`nav-island-item${item.active ? ' is-active' : ''}`}
                 aria-current={item.active ? 'page' : undefined}
-                onPointerEnter={() => setHovered(index)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setHovered(index)
+                }}
                 onFocus={() => setHovered(index)}
                 onBlur={() => setHovered(null)}
+                onClick={closeMenu}
               >
                 <span className="nav-island-icon">{item.icon}</span>
                 <span className="nav-island-label">{item.label}</span>
@@ -251,8 +279,13 @@ export function Nav() {
                 href={item.href}
                 className={`nav-island-item${item.active ? ' is-active' : ''}`}
                 aria-current={item.active ? 'location' : undefined}
-                onClick={item.href?.startsWith('#') ? sectionClick : undefined}
-                onPointerEnter={() => setHovered(index)}
+                onClick={(event) => {
+                  if (item.href?.startsWith('#')) sectionClick(event)
+                  closeMenu()
+                }}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setHovered(index)
+                }}
                 onFocus={() => setHovered(index)}
                 onBlur={() => setHovered(null)}
               >
@@ -263,60 +296,20 @@ export function Nav() {
           )}
         </div>
 
-        <span className="nav-island-mobile-current" aria-hidden="true">
-          {currentItem && <span className="nav-island-icon">{currentItem.icon}</span>}
-          <span>{currentItem?.label ?? 'Menu'}</span>
-        </span>
-
-        <button
-          ref={toggleRef}
-          type="button"
-          className="nav-island-toggle"
-          aria-expanded={menuOpen}
-          aria-controls="nav-island-panel"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span />
-          <span />
-        </button>
+        {!forceExpanded && (
+          <button
+            ref={toggleRef}
+            type="button"
+            className="nav-island-toggle"
+            aria-expanded={expanded}
+            aria-controls="nav-island-links"
+            aria-label={expanded ? 'Collapse menu' : 'Expand menu'}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <ChevronIcon />
+          </button>
+        )}
       </nav>
-
-      <div
-        id="nav-island-panel"
-        className={`nav-island-panel${menuOpen ? ' is-open' : ''}`}
-      >
-        <div className="nav-island-panel-links">
-          {items.map((item) =>
-            item.to ? (
-              <Link
-                key={item.key}
-                to={item.to}
-                className={`nav-island-panel-item${item.active ? ' is-active' : ''}`}
-                aria-current={item.active ? 'page' : undefined}
-                onClick={closeMenu}
-              >
-                <span className="nav-island-icon">{item.icon}</span>
-                <span>{item.label}</span>
-              </Link>
-            ) : (
-              <a
-                key={item.key}
-                href={item.href}
-                className={`nav-island-panel-item${item.active ? ' is-active' : ''}`}
-                aria-current={item.active ? 'location' : undefined}
-                onClick={(event) => {
-                  if (item.href?.startsWith('#')) sectionClick(event)
-                  closeMenu()
-                }}
-              >
-                <span className="nav-island-icon">{item.icon}</span>
-                <span>{item.label}</span>
-              </a>
-            ),
-          )}
-        </div>
-      </div>
     </div>
   )
 }

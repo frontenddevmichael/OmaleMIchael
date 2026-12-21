@@ -1,7 +1,12 @@
 /* ============================================================
-   Nav: a floating black island with a gliding highlight.
-   In collapsed mode it shows only the section in view; moving to
-   the next section blur-morphs the old item into the new one.
+   Nav: one black island for both breakpoints.
+   It shows only the section in view and elastically expands to
+   the full list in the hero, over the water, on hover/focus, or
+   when the mobile toggle is tapped.
+
+   The morph is sequenced in both directions:
+   - collapse: labels blur out first, the island shrinks after
+   - expand: the island grows first, labels blur in after
    ============================================================ */
 
 .nav-wrap {
@@ -65,7 +70,17 @@
   transition:
     left 0.55s var(--ease-out),
     width 0.55s var(--ease-out),
-    opacity 0.2s var(--ease);
+    opacity 0.25s var(--ease);
+}
+
+/* expanded: island grows first, labels follow */
+.nav-wrap.is-expanded .nav-island-pill {
+  transition-delay: 0.06s, 0.06s, 0.18s;
+}
+
+/* collapsed: the pill waits for the island to finish shrinking */
+.nav-wrap:not(.is-expanded) .nav-island-pill {
+  transition-delay: 0.16s, 0.16s, 0s;
 }
 
 .nav-island-item {
@@ -91,10 +106,29 @@
   transition:
     color 0.25s var(--ease),
     max-width 0.55s var(--ease-out),
-    padding 0.55s var(--ease-out),
     gap 0.55s var(--ease-out),
-    opacity 0.35s var(--ease),
-    filter 0.45s var(--ease);
+    padding 0.55s var(--ease-out),
+    opacity 0.3s var(--ease),
+    filter 0.4s var(--ease),
+    visibility 0s linear;
+}
+
+/* expanding: widths open at once, labels fade in after them */
+.nav-wrap.is-expanded .nav-island-item {
+  transition-delay: 0s, 0.06s, 0.06s, 0.06s, 0.24s, 0.2s, 0s;
+}
+
+/* collapsed: labels blur away first, widths close after them,
+   visibility flips only once the island has finished shrinking */
+.nav-wrap:not(.is-expanded) .nav-island-item:not(.is-active) {
+  max-width: 0;
+  gap: 0;
+  padding-inline: 0;
+  opacity: 0;
+  filter: blur(6px);
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 0.16s, 0.16s, 0.16s, 0s, 0s, 0.72s;
 }
 
 .nav-island-item:hover,
@@ -104,8 +138,7 @@
 }
 
 .nav-island-item:focus-visible,
-.nav-island-toggle:focus-visible,
-.nav-island-panel a:focus-visible {
+.nav-island-toggle:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
@@ -130,31 +163,11 @@
 
 .nav-island-label {
   display: block;
-  max-width: 90px;
+  max-width: 120px;
   overflow: hidden;
-  transition:
-    max-width 0.45s var(--ease-out),
-    opacity 0.3s var(--ease);
 }
 
-/* collapsed: one section only, and it morphs on change */
-.nav-wrap.is-compact .nav-island-item {
-  max-width: 0;
-  gap: 0;
-  padding-inline: 0;
-  opacity: 0;
-  filter: blur(6px);
-  pointer-events: none;
-}
-
-.nav-wrap.is-compact .nav-island-item.is-active {
-  max-width: 170px;
-  gap: 7px;
-  padding-inline: 12px;
-  opacity: 1;
-  filter: blur(0);
-  pointer-events: auto;
-}
+/* ---------- mobile toggle (the island expands in place) ---------- */
 
 .nav-island-toggle {
   position: relative;
@@ -171,158 +184,52 @@
   cursor: pointer;
 }
 
-.nav-island-mobile-current {
-  display: none;
-}
-
-.nav-island-toggle span {
-  position: absolute;
+.nav-island-toggle svg {
   width: 16px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 0.4s var(--ease-out);
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--ease-out);
 }
 
-.nav-island-toggle span:first-child {
-  transform: translateY(-3px);
-}
-
-.nav-island-toggle span:last-child {
-  transform: translateY(3px);
-}
-
-.nav-island-toggle[aria-expanded='true'] span:first-child {
-  transform: rotate(45deg);
-}
-
-.nav-island-toggle[aria-expanded='true'] span:last-child {
-  transform: rotate(-45deg);
-}
-
-/* ---------- compact panel ---------- */
-
-.nav-island-panel {
-  display: none;
+.nav-island-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
 }
 
 @media (max-width: 760px) {
   .nav-island {
     width: 100%;
-    justify-content: space-between;
   }
 
   .nav-island-links {
-    display: none;
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
   }
 
   .nav-island-toggle {
     display: grid;
   }
 
-  .nav-island-mobile-current {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    padding-left: 10px;
-    overflow: hidden;
-    color: #fff;
-    font-family: var(--font-mono);
+  .nav-island-item {
+    gap: 4px;
+    height: 40px;
+    padding: 0 7px;
     font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    line-height: 1;
-    text-transform: uppercase;
-    white-space: nowrap;
+    letter-spacing: 0.06em;
   }
 
-  .nav-island-mobile-current .nav-island-icon {
-    width: 16px;
-    height: 16px;
+  .nav-island-label {
+    max-width: 72px;
   }
 
-  .nav-island-mobile-current .nav-island-icon svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .nav-island-panel {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    left: 0;
-    z-index: 39;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 22px;
-    background: #000;
-    color: #fff;
-    box-shadow:
-      0 24px 50px -24px rgba(0, 0, 0, 0.8),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    opacity: 0;
-    transform: translateY(-8px) scale(0.98);
-    transform-origin: top center;
-    pointer-events: none;
-    transition:
-      opacity 0.3s var(--ease),
-      transform 0.4s var(--ease-out);
-  }
-
-  .nav-island-panel.is-open {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-
-  .nav-island-panel-links {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .nav-island-panel-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 44px;
-    padding: 0 12px;
-    border-radius: 14px;
-    color: rgba(255, 255, 255, 0.72);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    line-height: 1;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition:
-      color 0.2s,
-      background-color 0.2s;
-  }
-
-  .nav-island-panel-item:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-  }
-
-  .nav-island-panel-item.is-active {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-  }
-
-  .nav-island-panel-item .nav-island-icon {
-    width: 18px;
-    height: 18px;
-  }
-
-  .nav-island-panel-item .nav-island-icon svg {
-    width: 18px;
-    height: 18px;
+  .nav-island-icon,
+  .nav-island-icon svg {
+    width: 14px;
+    height: 14px;
   }
 }
 
@@ -333,9 +240,8 @@
 
   .nav-island-pill,
   .nav-island-item,
-  .nav-island-label,
-  .nav-island-panel,
-  .nav-island-toggle span {
+  .nav-island-toggle svg {
     transition: none;
+    transition-delay: 0s;
   }
 }

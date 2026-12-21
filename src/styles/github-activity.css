@@ -1,17 +1,16 @@
 /* ============================================================
-   Notice Board: Scroll-choreographed studio pin-up wall.
-   Driven by a single --sp (0 -> 1) progress variable on .nb.
+   Notice Board: Native smooth scroll with one-shot staggered
+   blur-fade morph choreography (.nb.is-in). Zero JS on scroll!
    ============================================================ */
 
 .nb {
-  --sp: 1;
   position: relative;
   /* Pull right up to Experience's NOW cap by cancelling .stack's vertical gap */
   margin-top: calc(-1 * clamp(64px, 8vw, 140px) - 20px);
   padding: 0 0 clamp(44px, 6vw, 88px);
 }
 
-/* ---------- Beat 0: connector physically extends from Experience's NOW cap ---------- */
+/* ---------- Beat 0: connector extends from Experience's NOW cap ---------- */
 
 .nb-connector {
   display: flex;
@@ -21,7 +20,6 @@
 }
 
 .nb-connector-line {
-  --p: clamp(0, calc(var(--sp) / 0.16), 1);
   width: 1.4px;
   height: clamp(92px, 11vw, 152px);
   background: repeating-linear-gradient(
@@ -30,19 +28,30 @@
     transparent 4px 10px
   );
   transform-origin: top center;
-  transform: scaleY(var(--p));
-  opacity: calc(0.2 + var(--p) * 0.8);
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 0.7s var(--ease-out), opacity 0.6s var(--ease-out);
+}
+
+.nb.is-in .nb-connector-line {
+  transform: scaleY(1);
+  opacity: 1;
 }
 
 .nb-connector-pin {
-  --p: clamp(0, calc((var(--sp) - 0.1) / 0.08), 1);
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 32%, #52565c 0%, #101214 72%);
   box-shadow: 0 2px 6px rgba(11, 12, 14, 0.38);
-  transform: scale(calc(0.35 + var(--p) * 0.65));
-  opacity: var(--p);
+  transform: scale(0.35);
+  opacity: 0;
+  transition: transform 0.45s var(--ease-out) 0.25s, opacity 0.45s var(--ease-out) 0.25s;
+}
+
+.nb.is-in .nb-connector-pin {
+  transform: scale(1);
+  opacity: 1;
 }
 
 /* ---------- backgroundless studio wall ---------- */
@@ -52,11 +61,11 @@
   max-width: 1220px;
   margin-inline: auto;
   padding: clamp(16px, 2.6vw, 34px) clamp(4px, 2vw, 28px) clamp(24px, 3vw, 40px);
-  background-image: radial-gradient(rgba(11, 12, 14, 0.045) 0.6px, transparent 0.6px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(11, 12, 14, 0.04) 0.6px, transparent 0.6px);
+  background-size: 24px 24px;
 }
 
-/* ---------- scroll-drawn twine strings ---------- */
+/* ---------- self-drawing twine strings ---------- */
 
 .nb-twine {
   position: absolute;
@@ -73,33 +82,39 @@
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.95s var(--ease-out), opacity 0.6s var(--ease-out);
 }
 
-.nb-twine-path--top {
-  --p: clamp(0, calc((var(--sp) - 0.14) / 0.2), 1);
-  stroke-dashoffset: calc(1 - var(--p));
-  opacity: calc(0.2 + var(--p) * 0.8);
+.nb.is-in .nb-twine-path {
+  stroke-dashoffset: 0;
+  opacity: 1;
 }
 
-.nb-twine-path--low-a {
-  --p: clamp(0, calc((var(--sp) - 0.56) / 0.2), 1);
-  stroke-dashoffset: calc(1 - var(--p));
-  opacity: calc(var(--p) * 0.85);
+.nb.is-in .nb-twine-path--top {
+  transition-delay: 0.25s;
 }
 
-.nb-twine-path--low-b {
-  --p: clamp(0, calc((var(--sp) - 0.66) / 0.22), 1);
-  stroke-dashoffset: calc(1 - var(--p));
-  opacity: calc(var(--p) * 0.85);
+.nb.is-in .nb-twine-path--low-a {
+  transition-delay: 0.72s;
+}
+
+.nb.is-in .nb-twine-path--low-b {
+  transition-delay: 0.85s;
 }
 
 .nb-sketch {
-  --p: clamp(0, calc((var(--sp) - 0.18) / 0.25), 1);
   position: absolute;
   pointer-events: none;
   color: var(--ink);
-  opacity: calc(var(--p) * 0.22);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out) 0.45s;
   z-index: 0;
+}
+
+.nb.is-in .nb-sketch {
+  opacity: 0.22;
 }
 
 .nb-sketch-branch {
@@ -107,7 +122,7 @@
   right: 4px;
   width: 58px;
   height: 58px;
-  transform: rotate(9deg) translateY(calc((1 - var(--p)) * 12px));
+  transform: rotate(9deg);
 }
 
 .nb-sketch-spark {
@@ -115,14 +130,10 @@
   left: 10px;
   width: 24px;
   height: 24px;
-  opacity: calc(var(--p) * 0.34);
 }
 
-/* ---------- shared scroll beat helpers ---------- */
-
-.nb-beat {
-  --p: clamp(0, calc((var(--sp) - var(--a, 0)) / max(var(--b, 1) - var(--a, 0), 0.01)), 1);
-  opacity: var(--p);
+.nb.is-in .nb-sketch-spark {
+  opacity: 0.34;
 }
 
 /* ---------- physical fasteners: tape & pushpins ---------- */
@@ -138,8 +149,8 @@
 }
 
 .nb-tape-beat {
-  --p: clamp(0, calc((var(--sp) - var(--a, 0)) / max(var(--b, 1) - var(--a, 0), 0.01)), 1);
-  opacity: var(--p);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out), transform 0.55s var(--ease-out);
 }
 
 .nb-tape--center {
@@ -153,14 +164,26 @@
   top: -8px;
   left: clamp(8px, 3vw, 28px);
   width: 62px;
-  transform: rotate(-3.5deg) scale(calc(1.12 - var(--p, 1) * 0.12));
+  transform: rotate(-3.5deg) scale(1.16);
+  transition-delay: 0.34s;
 }
 
 .nb-tape--r {
   top: -8px;
   right: clamp(8px, 3vw, 28px);
   width: 62px;
-  transform: rotate(2.8deg) scale(calc(1.12 - var(--p, 1) * 0.12));
+  transform: rotate(2.8deg) scale(1.16);
+  transition-delay: 0.42s;
+}
+
+.nb.is-in .nb-tape--l {
+  opacity: 1;
+  transform: rotate(-3.5deg) scale(1);
+}
+
+.nb.is-in .nb-tape--r {
+  opacity: 1;
+  transform: rotate(2.8deg) scale(1);
 }
 
 .nb-tape--note {
@@ -192,7 +215,7 @@
   transform: none;
 }
 
-/* ---------- top pinned row: manifesto title slip + profile scrap ---------- */
+/* ---------- top pinned row: blur-fade morph into place ---------- */
 
 .nb-top {
   position: relative;
@@ -209,17 +232,29 @@
   padding: clamp(20px, 2.8vw, 30px) clamp(24px, 3.4vw, 40px) clamp(18px, 2.4vw, 26px);
   background: #f9f8f3;
   border-radius: 2px;
-  transform: translate3d(0, calc((1 - var(--p, 1)) * 42px), 0)
-    rotate(calc(-1.4deg - (1 - var(--p, 1)) * 5deg));
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(0, 26px, 0) scale(0.96) rotate(-4deg);
   box-shadow:
     0 2px 4px rgba(11, 12, 14, 0.05),
     2px 16px 28px -18px rgba(11, 12, 14, 0.3),
     0 0 0 0.5px rgba(11, 12, 14, 0.06);
-  transition: transform 0.35s var(--ease-out);
+  transition:
+    opacity 0.78s var(--ease-out) 0.1s,
+    filter 0.85s var(--ease-out) 0.1s,
+    transform 0.85s var(--ease-out) 0.1s;
 }
 
-.nb-title-slip:hover {
-  transform: rotate(-0.4deg) translateY(-2px);
+.nb.is-in .nb-title-slip {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1) rotate(-1.4deg);
+}
+
+.nb.is-in .nb-title-slip:hover {
+  transform: translate3d(0, -3px, 0) scale(1) rotate(-0.4deg);
+  transition-delay: 0s;
+  transition-duration: 0.3s;
 }
 
 .nb-title {
@@ -235,21 +270,29 @@
   padding: 20px 26px 16px 20px;
   background: #eef4ec;
   border-radius: 2px;
-  transform: translate3d(0, calc((1 - var(--p, 1)) * 48px), 0)
-    rotate(calc(2.1deg + (1 - var(--p, 1)) * 6.5deg));
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(0, 30px, 0) scale(0.95) rotate(5deg);
   box-shadow:
     0 2px 3px rgba(11, 12, 14, 0.05),
     2px 14px 24px -16px rgba(16, 48, 24, 0.28),
     0 0 0 0.5px rgba(11, 12, 14, 0.06);
-  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+  transition:
+    opacity 0.78s var(--ease-out) 0.22s,
+    filter 0.85s var(--ease-out) 0.22s,
+    transform 0.85s var(--ease-out) 0.22s;
 }
 
-.nb-profile-slip:hover {
-  transform: translateY(-4px) rotate(0.4deg);
-  box-shadow:
-    0 4px 8px rgba(11, 12, 14, 0.07),
-    2px 22px 32px -18px rgba(16, 48, 24, 0.36),
-    0 0 0 0.5px rgba(11, 12, 14, 0.08);
+.nb.is-in .nb-profile-slip {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1) rotate(2.1deg);
+}
+
+.nb.is-in .nb-profile-slip:hover {
+  transform: translate3d(0, -4px, 0) scale(1) rotate(0.4deg);
+  transition-delay: 0s;
+  transition-duration: 0.3s;
 }
 
 .nb-profile-kicker {
@@ -268,7 +311,7 @@
   white-space: nowrap;
 }
 
-/* ---------- centerpiece: scroll-populated 52-week green slip field ---------- */
+/* ---------- centerpiece: smooth blur-fade + clip wipe across the 52 weeks ---------- */
 
 .nb-board-area {
   position: relative;
@@ -277,7 +320,6 @@
 }
 
 .nb-callout {
-  --p: clamp(0, calc((var(--sp) - 0.34) / 0.16), 1);
   position: absolute;
   top: -36px;
   right: clamp(78px, 14vw, 168px);
@@ -286,14 +328,18 @@
   align-items: flex-end;
   gap: 6px;
   color: var(--ink-2);
-  opacity: var(--p);
+  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+  transition: opacity 0.6s var(--ease-out) 0.65s;
+}
+
+.nb.is-in .nb-callout {
+  opacity: 1;
 }
 
 .nb-callout.is-dismissed {
-  opacity: 0;
-  transform: translateY(-6px);
+  opacity: 0 !important;
+  transition-delay: 0s;
 }
 
 .nb-callout-text {
@@ -360,6 +406,26 @@
   white-space: nowrap;
 }
 
+/* Single smooth blur-fade + wipe reveal over the whole pin grid */
+.nb-board-wipe {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(0, 16px, 0) scale(0.985);
+  clip-path: inset(-14px 100% -14px -14px);
+  transition:
+    opacity 0.7s var(--ease-out) 0.28s,
+    filter 0.85s var(--ease-out) 0.28s,
+    transform 0.85s var(--ease-out) 0.28s,
+    clip-path 1.05s var(--ease-out) 0.28s;
+}
+
+.nb.is-in .nb-board-wipe {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
+  clip-path: inset(-14px -14px -14px -14px);
+}
+
 .nb-board {
   position: relative;
   display: grid;
@@ -368,38 +434,22 @@
   grid-auto-flow: column;
   gap: clamp(3.5px, 0.38vw, 5.5px);
   padding: 8px 4px;
-  contain: layout style;
+  contain: layout style paint;
 }
 
-/* each week pins up smoothly between --sp 0.16 and 0.66 */
 .nb-pin {
-  --wf: 0;
-  --pin-p: clamp(0, calc((var(--sp) - (0.16 + var(--wf) * 0.42)) / 0.1), 1);
   --lift: 0;
-  --base-h: 0;
   --tilt: 0deg;
   --pin-bg: transparent;
   position: relative;
   aspect-ratio: 1;
   border-radius: 1.5px;
   background: var(--pin-bg);
-  opacity: var(--pin-p);
   transform-origin: 50% 18%;
-  transform: translate3d(
-      0,
-      calc((1 - var(--pin-p)) * 20px + (var(--lift) * -7px) - (var(--base-h) * 1.6px)),
-      0
-    )
-    rotate(calc(var(--tilt) * (1 - var(--lift) * 0.4)))
-    scale(calc((0.58 + var(--pin-p) * 0.42) + var(--lift) * 0.16));
-  box-shadow:
-    1px calc(1.5px + var(--base-h) * 1.8px)
-      calc(2px + var(--base-h) * 2.6px)
-      rgba(16, 48, 24, calc(0.11 + var(--base-h) * 0.13)),
-    0 0 0 0.5px rgba(11, 12, 14, 0.07);
-  transition:
-    transform 0.14s var(--ease-out),
-    outline-color 0.14s var(--ease);
+  transform: translate3d(0, calc(var(--lift) * -7px), 0)
+    rotate(var(--tilt))
+    scale(calc(1 + var(--lift) * 0.16));
+  box-shadow: 0.5px 1.5px 2px rgba(16, 48, 24, 0.18);
   cursor: pointer;
 }
 
@@ -413,19 +463,16 @@
   border-radius: 50%;
   transform: translateX(-50%);
   background: rgba(11, 12, 14, 0.42);
-  box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.45);
   pointer-events: none;
 }
 
 .nb-pin[data-level='3']::after,
 .nb-pin[data-level='4']::after {
-  background: rgba(248, 250, 246, 0.78);
-  box-shadow: 0 0.5px 1px rgba(11, 12, 14, 0.45);
+  background: rgba(248, 250, 246, 0.8);
 }
 
 .nb-pin[data-level='0'] {
   --pin-bg: transparent;
-  --base-h: 0;
   box-shadow: none;
 }
 
@@ -443,22 +490,18 @@
 
 .nb-pin[data-level='1'] {
   --pin-bg: #a8e6b4;
-  --base-h: 0.25;
 }
 
 .nb-pin[data-level='2'] {
   --pin-bg: #4ec96c;
-  --base-h: 0.5;
 }
 
 .nb-pin[data-level='3'] {
   --pin-bg: #2ea04b;
-  --base-h: 0.78;
 }
 
 .nb-pin[data-level='4'] {
   --pin-bg: #1b6e34;
-  --base-h: 1;
 }
 
 .nb-pin.is-active,
@@ -515,13 +558,25 @@
   gap: 14px;
   flex-wrap: wrap;
   margin-top: 14px;
-  transform: translateY(calc((1 - var(--p, 1)) * 12px));
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate3d(0, 14px, 0);
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+  transition:
+    opacity 0.65s var(--ease-out) 0.56s,
+    filter 0.7s var(--ease-out) 0.56s,
+    transform 0.7s var(--ease-out) 0.56s;
+}
+
+.nb.is-in .nb-readout-row {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .nb-readout-live {
@@ -572,7 +627,7 @@
   border-radius: 1.5px;
 }
 
-/* ---------- Beat 3: staggered sticky notes drop & swing onto the wall ---------- */
+/* ---------- staggered blur-fade morph sticky notes ---------- */
 
 .nb-notes {
   position: relative;
@@ -584,11 +639,6 @@
   align-items: start;
 }
 
-.nb-note-beat {
-  --p: clamp(0, calc((var(--sp) - var(--a, 0)) / max(var(--b, 1) - var(--a, 0), 0.01)), 1);
-  opacity: var(--p);
-}
-
 .nb-note {
   position: relative;
   display: flex;
@@ -598,13 +648,25 @@
   padding: 30px 22px 20px;
   border-radius: 2px;
   transform-origin: 50% 10%;
-  transform: translate3d(0, calc(var(--note-y, 0px) + (1 - var(--p, 1)) * 56px), 0)
-    rotate(calc(var(--note-tilt, 0deg) + (1 - var(--p, 1)) * var(--note-swing, 12deg)));
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(0, calc(var(--note-y, 0px) + 34px), 0)
+    scale(0.94)
+    rotate(calc(var(--note-tilt, 0deg) + var(--note-swing, 6deg)));
   box-shadow:
     0 2px 3px rgba(11, 12, 14, 0.06),
     2px 16px 26px -16px rgba(11, 12, 14, 0.36),
     0 0 0 0.5px rgba(11, 12, 14, 0.06);
-  transition: transform 0.32s var(--ease-out), box-shadow 0.32s var(--ease-out);
+  transition:
+    opacity 0.72s var(--ease-out) var(--note-delay, 0.6s),
+    filter 0.8s var(--ease-out) var(--note-delay, 0.6s),
+    transform 0.8s var(--ease-out) var(--note-delay, 0.6s);
+}
+
+.nb.is-in .nb-note {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, var(--note-y, 0px), 0) scale(1) rotate(var(--note-tilt, 0deg));
 }
 
 .nb-note::after {
@@ -620,40 +682,42 @@
   pointer-events: none;
 }
 
-.nb-note:hover {
-  transform: translateY(calc(var(--note-y, 0px) - 8px)) rotate(0deg);
-  box-shadow:
-    0 5px 10px rgba(11, 12, 14, 0.08),
-    2px 26px 36px -18px rgba(11, 12, 14, 0.4),
-    0 0 0 0.5px rgba(11, 12, 14, 0.08);
+.nb.is-in .nb-note:hover {
+  transform: translate3d(0, calc(var(--note-y, 0px) - 8px), 0) scale(1.01) rotate(0deg);
+  transition-delay: 0s;
+  transition-duration: 0.28s;
   z-index: 5;
 }
 
 .nb-note--1 {
   --note-tilt: -2.8deg;
-  --note-swing: -5deg;
+  --note-swing: -6deg;
   --note-y: 0px;
+  --note-delay: 0.6s;
   background: #f8f4d4;
 }
 
 .nb-note--2 {
   --note-tilt: 2.1deg;
-  --note-swing: 6deg;
+  --note-swing: 7deg;
   --note-y: 22px;
+  --note-delay: 0.7s;
   background: #e1f3e4;
 }
 
 .nb-note--3 {
   --note-tilt: -1.4deg;
-  --note-swing: -4deg;
+  --note-swing: -5deg;
   --note-y: -6px;
+  --note-delay: 0.8s;
   background: #f7f7f2;
 }
 
 .nb-note--4 {
   --note-tilt: 3deg;
-  --note-swing: 6deg;
+  --note-swing: 7deg;
   --note-y: 18px;
+  --note-delay: 0.9s;
   background: #edf3d8;
 }
 
@@ -744,19 +808,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nb {
-    --sp: 1 !important;
-  }
-
-  .nb-beat,
-  .nb-note-beat,
-  .nb-pin,
-  .nb-callout,
-  .nb-note,
+  .nb-connector-line,
+  .nb-connector-pin,
+  .nb-twine-path,
+  .nb-sketch,
+  .nb-tape-beat,
   .nb-title-slip,
-  .nb-profile-slip {
+  .nb-profile-slip,
+  .nb-board-wipe,
+  .nb-readout-row,
+  .nb-note,
+  .nb-callout {
     opacity: 1 !important;
     filter: none !important;
+    clip-path: none !important;
+    transform: none !important;
     transition: none !important;
   }
 }

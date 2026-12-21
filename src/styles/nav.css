@@ -1,15 +1,30 @@
 /* ============================================================
-   Nav: one black island for both breakpoints.
-   It shows only the section in view and elastically expands to
-   the full list in the hero, over the water, on hover/focus, or
-   when the mobile toggle is tapped.
-
-   The morph is sequenced in both directions:
-   - collapse: labels blur out first, the island shrinks after
-   - expand: the island grows first, labels blur in after
+   Nav: Apple Liquid Glass Design System across all screens.
+   - Zero layout-thrashing max-width:0 hacks: the center chamber
+     transitions width cleanly in 1 layer while cross-morphing
+     between the compact reading pill and full segmented bar.
+   - Adaptive Light -> Dark Liquid Glass over the WebGL water.
+   - Desktop (>1024px): top-sticky floating capsule.
+   - Tablet (641px–1024px & touch): 42px touch targets + toggle.
+   - Mobile (<=640px): bottom-floating iOS thumb dock + frosted
+     action sheet with subtle dim scrim.
    ============================================================ */
 
 .nav-wrap {
+  --glass-bg: rgba(250, 250, 249, 0.74);
+  --glass-border: rgba(11, 12, 14, 0.08);
+  --glass-specular: rgba(255, 255, 255, 0.86);
+  --glass-ink: rgba(11, 12, 14, 0.92);
+  --glass-ink-mute: rgba(11, 12, 14, 0.54);
+  --glass-pill: rgba(255, 255, 255, 0.9);
+  --glass-pill-shadow:
+    0 2px 8px -2px rgba(11, 12, 14, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --glass-shadow:
+    0 16px 36px -16px rgba(11, 12, 14, 0.2),
+    0 2px 6px rgba(11, 12, 14, 0.05);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+
   position: sticky;
   top: 0;
   z-index: 40;
@@ -18,69 +33,186 @@
   align-items: center;
   max-width: var(--max);
   margin-inline: auto;
-  padding: clamp(14px, 1.8vw, 22px) var(--page-x) clamp(10px, 1.4vw, 16px);
+  padding: clamp(12px, 1.6vw, 20px) var(--page-x) clamp(8px, 1.2vw, 14px);
+  pointer-events: none;
+}
+
+.nav-wrap.is-dark {
+  --glass-bg: rgba(18, 20, 23, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-specular: rgba(255, 255, 255, 0.2);
+  --glass-ink: rgba(250, 250, 249, 0.96);
+  --glass-ink-mute: rgba(250, 250, 249, 0.58);
+  --glass-pill: rgba(255, 255, 255, 0.16);
+  --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --glass-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.65);
 }
 
 .nav-island {
   position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 52px;
-  padding: 6px;
+  gap: 6px;
+  height: 50px;
+  padding: 5px;
   border-radius: 999px;
-  background: #000;
-  color: #fff;
+  background: var(--glass-bg);
+  color: var(--glass-ink);
+  border: 0.5px solid var(--glass-border);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
   box-shadow:
-    0 18px 40px -24px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  animation: navIn 0.8s var(--ease-out) both;
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 -0.5px 0 rgba(11, 12, 14, 0.05),
+    var(--glass-shadow);
+  pointer-events: auto;
+  transition:
+    background-color 0.4s var(--spring),
+    border-color 0.4s var(--spring),
+    color 0.4s var(--spring),
+    box-shadow 0.4s var(--spring);
+  animation: navGlassIn 0.75s var(--spring) both;
 }
 
-@keyframes navIn {
+@keyframes navGlassIn {
   from {
     opacity: 0;
-    translate: 0 -10px;
-    filter: blur(8px);
+    transform: translate3d(0, -10px, 0) scale(0.95);
   }
   to {
     opacity: 1;
-    translate: none;
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
+}
+
+/* ---------- Left chamber: Monogram + live scroll progress ring ---------- */
+
+.nav-brand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  color: var(--glass-ink);
+  transition: transform 0.2s var(--spring), background-color 0.2s var(--spring);
+}
+
+.nav-brand:hover {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.nav-brand:active {
+  transform: scale(0.91);
+}
+
+.nav-progress-ring {
+  width: 32px;
+  height: 32px;
+  transform: rotate(-90deg);
+}
+
+.nav-ring-track {
+  fill: none;
+  stroke: var(--glass-ink-mute);
+  stroke-width: 1.5;
+  opacity: 0.22;
+}
+
+.nav-ring-fill {
+  fill: none;
+  stroke: var(--glass-ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.nav-monogram {
+  position: absolute;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ---------- Center chamber: smooth single-width morph ---------- */
+
+.nav-chamber {
+  position: relative;
+  height: 38px;
+  overflow: hidden;
+  transition: width 0.46s var(--spring);
+}
+
+.nav-compact-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--glass-ink);
+  white-space: nowrap;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.22s var(--spring) 0.1s,
+    transform 0.3s var(--spring) 0.08s;
+}
+
+.nav-wrap.is-expanded .nav-compact-chip {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition-delay: 0s;
 }
 
 .nav-island-links {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  flex: none;
   gap: 2px;
+  height: 38px;
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 0.26s var(--spring),
+    transform 0.36s var(--spring);
 }
 
-/* liquid highlight, positioned from the measured item */
+.nav-wrap.is-expanded .nav-island-links {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition-delay: 0.08s;
+}
+
 .nav-island-pill {
   position: absolute;
   top: 0;
+  left: 0;
   bottom: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background: var(--glass-pill);
+  box-shadow: var(--glass-pill-shadow);
   pointer-events: none;
+  will-change: transform, width;
   transition:
-    left 0.55s var(--ease-out),
-    width 0.55s var(--ease-out),
-    opacity 0.25s var(--ease);
-}
-
-/* expanded: island grows first, labels follow */
-.nav-wrap.is-expanded .nav-island-pill {
-  transition-delay: 0.06s, 0.06s, 0.18s;
-}
-
-/* collapsed: the pill waits for the island to finish shrinking */
-.nav-wrap:not(.is-expanded) .nav-island-pill {
-  transition-delay: 0.16s, 0.16s, 0s;
+    transform 0.46s var(--spring),
+    width 0.46s var(--spring),
+    opacity 0.22s var(--spring),
+    background-color 0.35s var(--spring);
 }
 
 .nav-island-item {
@@ -89,99 +221,76 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  max-width: 170px;
-  height: 40px;
-  padding: 0 12px;
-  overflow: hidden;
+  height: 38px;
+  padding: 0 14px;
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.62);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 300;
-  letter-spacing: 0.1em;
+  color: var(--glass-ink-mute);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1;
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
   transition:
-    color 0.25s var(--ease),
-    max-width 0.55s var(--ease-out),
-    gap 0.55s var(--ease-out),
-    padding 0.55s var(--ease-out),
-    opacity 0.3s var(--ease),
-    filter 0.4s var(--ease),
-    visibility 0s linear;
+    color 0.22s var(--spring),
+    transform 0.16s var(--spring);
 }
 
-/* expanding: widths open at once, labels fade in after them */
-.nav-wrap.is-expanded .nav-island-item {
-  transition-delay: 0s, 0.06s, 0.06s, 0.06s, 0.24s, 0.2s, 0s;
-}
-
-/* collapsed: labels blur away first, widths close after them,
-   visibility flips only once the island has finished shrinking */
-.nav-wrap:not(.is-expanded) .nav-island-item:not(.is-active) {
-  max-width: 0;
-  gap: 0;
-  padding-inline: 0;
-  opacity: 0;
-  filter: blur(6px);
-  visibility: hidden;
-  pointer-events: none;
-  transition-delay: 0s, 0.16s, 0.16s, 0.16s, 0s, 0s, 0.72s;
+.nav-island-item:active {
+  transform: scale(0.95);
 }
 
 .nav-island-item:hover,
 .nav-island-item:focus-visible,
 .nav-island-item.is-active {
-  color: #fff;
+  color: var(--glass-ink);
 }
 
+.nav-brand:focus-visible,
+.nav-compact-chip:focus-visible,
 .nav-island-item:focus-visible,
-.nav-island-toggle:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
+.nav-island-toggle:focus-visible,
+.nav-sheet-item:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 2px;
 }
 
 .nav-island-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .nav-island-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.65;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.nav-island-label {
-  display: block;
-  max-width: 120px;
-  overflow: hidden;
-}
-
-/* ---------- mobile toggle (the island expands in place) ---------- */
+/* ---------- Toggle (tablet & mobile) ---------- */
 
 .nav-island-toggle {
   position: relative;
   display: none;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  cursor: pointer;
+  background: rgba(128, 128, 128, 0.1);
+  color: var(--glass-ink);
+  transition: transform 0.2s var(--spring), background-color 0.2s var(--spring);
+}
+
+.nav-island-toggle:active {
+  transform: scale(0.91);
 }
 
 .nav-island-toggle svg {
@@ -192,44 +301,250 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 0.45s var(--ease-out);
 }
 
-.nav-island-toggle[aria-expanded='true'] svg {
-  transform: rotate(180deg);
+.nav-mobile-current,
+.nav-sheet,
+.nav-scrim {
+  display: none;
 }
 
-@media (max-width: 760px) {
-  .nav-island {
-    width: 100%;
-  }
+/* ---------- Tablet & touch devices (641px – 1024px or coarse pointer) ---------- */
 
-  .nav-island-links {
-    flex: 1;
-    justify-content: center;
-    min-width: 0;
-  }
-
+@media (max-width: 1024px), (hover: none) {
   .nav-island-toggle {
     display: grid;
   }
+}
+
+@media (max-width: 1024px) and (min-width: 641px) {
+  .nav-island {
+    height: 52px;
+    padding: 5px 6px;
+  }
+
+  .nav-brand,
+  .nav-island-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .nav-chamber,
+  .nav-compact-chip,
+  .nav-island-links,
+  .nav-island-item {
+    height: 40px;
+  }
 
   .nav-island-item {
-    gap: 4px;
-    height: 40px;
-    padding: 0 7px;
-    font-size: 10px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+
+/* ---------- Mobile (<= 640px): iOS Liquid Glass bottom thumb dock + sheet ---------- */
+
+@media (max-width: 640px) {
+  .nav-wrap {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 16px calc(14px + env(safe-area-inset-bottom));
+    align-items: center;
+  }
+
+  .nav-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(11, 12, 14, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s var(--spring);
+  }
+
+  .nav-wrap.is-sheet-open .nav-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-island {
+    width: min(100%, 348px);
+    height: 54px;
+    padding: 6px;
+    justify-content: space-between;
+    animation: navDockIn 0.7s var(--spring) both;
+  }
+
+  @keyframes navDockIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .nav-chamber {
+    display: none;
+  }
+
+  .nav-mobile-current {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--glass-ink);
+  }
+
+  .nav-mobile-current:active {
+    transform: scale(0.96);
+  }
+
+  .nav-brand,
+  .nav-island-toggle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .nav-sheet {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: min(100%, 348px);
+    margin-bottom: 10px;
+    padding: 12px;
+    border-radius: 26px;
+    background: var(--glass-bg);
+    color: var(--glass-ink);
+    border: 0.5px solid var(--glass-border);
+    backdrop-filter: blur(28px) saturate(195%);
+    -webkit-backdrop-filter: blur(28px) saturate(195%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-specular),
+      0 24px 48px -16px rgba(11, 12, 14, 0.28);
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: bottom center;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+    visibility: hidden;
+    transition:
+      opacity 0.26s var(--spring),
+      transform 0.36s var(--spring),
+      visibility 0s linear 0.36s;
+  }
+
+  .nav-wrap.is-sheet-open .nav-sheet {
+    pointer-events: auto;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .nav-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px 12px;
+    border-bottom: 0.5px solid var(--glass-border);
+    margin-bottom: 6px;
+  }
+
+  .nav-sheet-id {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .nav-sheet-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .nav-sheet-role {
+    font-size: 11px;
+    color: var(--glass-ink-mute);
+  }
+
+  .nav-sheet-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(46, 160, 75, 0.12);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
     letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--glass-ink);
   }
 
-  .nav-island-label {
-    max-width: 72px;
+  .nav-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2ea04b;
   }
 
-  .nav-island-icon,
-  .nav-island-icon svg {
-    width: 14px;
-    height: 14px;
+  .nav-sheet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--glass-ink-mute);
+    transition:
+      background-color 0.2s var(--spring),
+      color 0.2s var(--spring),
+      transform 0.16s var(--spring);
+  }
+
+  .nav-sheet-item:active {
+    transform: scale(0.98);
+  }
+
+  .nav-sheet-item.is-active {
+    background: var(--glass-pill);
+    color: var(--glass-ink);
+    box-shadow: var(--glass-pill-shadow);
+  }
+
+  .nav-sheet-trailing {
+    margin-left: auto;
+    font-size: 13px;
+    opacity: 0.55;
+  }
+
+  .nav-sheet-check {
+    margin-left: auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--glass-ink);
   }
 }
 
@@ -238,9 +553,14 @@
     animation: none;
   }
 
+  .nav-island,
+  .nav-chamber,
+  .nav-compact-chip,
+  .nav-island-links,
   .nav-island-pill,
   .nav-island-item,
-  .nav-island-toggle svg {
+  .nav-sheet,
+  .nav-scrim {
     transition: none;
     transition-delay: 0s;
   }

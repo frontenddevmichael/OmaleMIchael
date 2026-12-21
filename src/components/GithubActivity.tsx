@@ -25,10 +25,6 @@ const WEEK_RULER = [
   { label: 'W52', pct: 100 },
 ]
 
-function clamp01(value: number) {
-  return Math.max(0, Math.min(1, value))
-}
-
 /** Deterministic tiny rotation so each slip feels hand-pinned to the wall. */
 function slipTilt(seed: number) {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453
@@ -65,6 +61,7 @@ export function GithubActivity() {
   const [activity, setActivity] = useState<ActivityData>(() => getFallbackActivity())
   const [hovered, setHovered] = useState<ContributionDay | null>(null)
   const [hasInteracted, setHasInteracted] = useState(false)
+  const [isIn, setIsIn] = useState(false)
 
   // Fetch live public contributions (zero token needed) with silent fallback
   useEffect(() => {
@@ -77,94 +74,31 @@ export function GithubActivity() {
     }
   }, [])
 
-  // Drive the 4-beat scroll story by writing CSS vars directly on ONLY the few macro
-  // story nodes (~8 elements total), never cascading through all 364 .nb-pin buttons.
+  // One-shot IntersectionObserver: triggers smooth GPU-composited staggered blur-fade
+  // morphs once on entry so there is ZERO JS running during scroll.
   useEffect(() => {
     const el = sectionRef.current
     if (!el) return
 
-    const connectorLine = el.querySelector<HTMLElement>('.nb-connector-line')
-    const connectorPin = el.querySelector<HTMLElement>('.nb-connector-pin')
-    const boardWipe = el.querySelector<HTMLElement>('.nb-board-wipe')
-    const twinePaths = Array.from(el.querySelectorAll<SVGPathElement>('.nb-twine-path'))
-    const beats = Array.from(el.querySelectorAll<HTMLElement>('.nb-beat, .nb-note-beat, .nb-tape-beat'))
-    const callout = el.querySelector<HTMLElement>('.nb-callout')
-
-    const applyProgress = (progress: number) => {
-      const seg = (a: number, b: number) => clamp01((progress - a) / Math.max(b - a, 0.01))
-
-      if (connectorLine) {
-        const p = seg(0, 0.16)
-        connectorLine.style.transform = `scaleY(${p.toFixed(3)})`
-        connectorLine.style.opacity = (0.2 + p * 0.8).toFixed(3)
-      }
-      if (connectorPin) {
-        const p = seg(0.1, 0.18)
-        connectorPin.style.transform = `scale(${(0.35 + p * 0.65).toFixed(3)})`
-        connectorPin.style.opacity = p.toFixed(3)
-      }
-
-      // Single GPU clip-path wipe reveals all 52 weeks smoothly in one layer
-      if (boardWipe) {
-        const p = seg(0.16, 0.62)
-        const rightInset = ((1 - p) * 100).toFixed(2)
-        boardWipe.style.clipPath = `inset(-14px ${rightInset}% -14px -14px)`
-        boardWipe.style.opacity = (0.35 + p * 0.65).toFixed(3)
-      }
-
-      twinePaths.forEach((path, i) => {
-        const [a, b] = i === 0 ? [0.14, 0.34] : i === 1 ? [0.56, 0.76] : [0.66, 0.88]
-        const p = seg(a, b)
-        path.style.strokeDashoffset = (1 - p).toFixed(3)
-        path.style.opacity = p.toFixed(3)
-      })
-
-      if (callout) {
-        callout.style.setProperty('--co-p', seg(0.38, 0.56).toFixed(3))
-      }
-
-      for (const node of beats) {
-        const a = Number(node.dataset.a ?? 0)
-        const b = Number(node.dataset.b ?? 1)
-        const p = seg(a, b)
-        node.style.setProperty('--p', p.toFixed(3))
-      }
-    }
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      applyProgress(1)
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      setIsIn(true)
       return
     }
 
-    let queued = false
-    let frame = 0
-
-    const update = () => {
-      queued = false
-      frame = 0
-      const rect = el.getBoundingClientRect()
-      const vh = window.innerHeight || 1
-      const start = vh * 0.78
-      const travel = Math.max(rect.height * 0.92, vh * 0.88)
-      applyProgress(clamp01((start - rect.top) / travel))
-    }
-
-    const onScroll = () => {
-      if (queued) return
-      queued = true
-      frame = requestAnimationFrame(update)
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    update()
-
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsIn(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -6% 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
   // On narrow viewports, start horizontally scrolled to the most recent weeks
@@ -252,7 +186,7 @@ export function GithubActivity() {
     <section
       id="activity"
       ref={sectionRef}
-      className="nb"
+      className={`nb${isIn ? ' is-in' : ''}`}
       aria-labelledby="gha-title"
     >
       {/* Beat 0: Dashed thread drops from Experience's NOW cap into the top pushpin */}
